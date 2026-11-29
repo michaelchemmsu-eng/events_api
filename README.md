@@ -13,7 +13,7 @@ RESTful API сервис для управления событиями.
 ### 1. Клонирование репозитория и переход в ветку
 Если репозиторий еще не склонирован:
 ```bash
-git clone -b sprint-5 https://github.com/michaelchemmsu-eng/events_api.git
+git clone -b sprint-6 https://github.com/michaelchemmsu-eng/events_api.git
 cd events_api
 ```
 
@@ -69,6 +69,13 @@ dotnet run --project project
   "pageSizeOfCurrentPage": 0
 }
 ```
+- обращается к сервису событий EventService, вызывает метод 
+    GetAllEventsPaged (string? title, DateTime? from, DateTime? to,int page = 1, int pageSize = 10, CancellationToken ct = default) - 
+    метод получения событий с пагинацией. метод возвращает результаты из хранилища событий , фильтрует их
+    по заголовку (title), по Дате и времени начала события (from), 
+    по дате и времени окончания события (to), 
+    из отфильтрованной коллекции возвращает страницу с номером page, где каждая страница -- размера pageSize. По умолчанию
+    page = 1 , pageSize = 10. 
 
 
 
@@ -87,15 +94,29 @@ dotnet run --project project
 - в заголовке Location возвращает ссылку на ресурс брони (например, /bookings/{bookingId});
 пример запроса:
 - POST /events/3fa85f64-5717-4562-b3fc-2c963f66afa6/book
-### формат ответа при ошибке "события не найдено" (KeyNotFoundException)
-``` JSON
-{
-  "title": "Событие не найдено",
-  "status": 404,
-  "detail": "Событие с Id 3fa85f64-5717-4562-b3fc-2c963f66afa6 не найдено"
-}
-```
-### формат ответа при ошибках "No available seats for the Event"
+- BookingService.CreateBookingAsync() ->
+     Booking.Create()
+     EventRepository.AddEventAsync()
+     EventRepository.SaveChangesAsync()
+     Про метод EventRepository.SaveChangesAsync(). Свойство Event.AvailableSeats в EventConfigurations объявлено , как IsConcurrencyToken. метод EventRepository.SaveChangesAsync() 
+     вызывает метод DbContext.SaveChangesAsync() и может завершиться с исключением DbUpdateConcurrencyException, если свойство AvailableSeats в БД было изменено в момент сохранения
+     . EventRepository.SaveChangesAsync() перехватывает это исключение, получает entity, из-за которого метод SaveChangesAsync() завершился с исключением, получает текущие значения
+     свойств этого entity из БД, и , если при этом вернулось значение null, значит, объекта события нет в БД, запись о нет была удалилена другим пользователем - в таком случае метод 
+     EventRepository.SaveChangesAsync() завершается с исключением KeyNotFoundException. Если же получили из БД значения свойств, то в таком случае нас интересует число уже купленных
+     билетов на это событие. При обновлении нужно учитывать это число, чтобы при сохранении не потерять уже купленные билеты. Если новое значение TotalSeats меньше числа купленных билетов
+     , то в таком случае EventRepository.SaveChangesAsync() завершается с исключением NoAvailableSeatsException, иначе корректируем AvailableSeats и OriginalValues объекта EntityEntry.
+
+    
+
+- формат ответа при ошибке "событие не найдено" (KeyNotFoundException):
+    ``` JSON
+    {
+      "title": "Событие не найдено",
+      "status": 404,
+      "detail": "Событие с Id 3fa85f64-5717-4562-b3fc-2c963f66afa6 не найдено"
+    }
+    ```
+- формат ответа при ошибках "No available seats for the Event"
 ``` JSON
 {
   "title": "Incorrect request incoming parameter value",
@@ -104,7 +125,7 @@ dotnet run --project project
   "instance": "/events/826d41e3-7e06-4115-a253-4c836583d98a/book"
 }
 ```
- ### формат ответа при успешном создании бронирования
+- формат ответа при успешном создании бронирования
  ``` JSON
  {
   "id": "ba45e8c6-d038-4f2a-ac18-3081288cbda1",
@@ -112,6 +133,7 @@ dotnet run --project project
   "status": "Pending"
 }
  ```
+ 
 
 
 
@@ -131,6 +153,11 @@ dotnet run --project project
 
  
 ## получить событие по id; если не найдено — вернуть корректный HTTP-ответ
+- метод контроллера принимает Guid id события и токен отмены.
+- обращается **GetEventResponseById** сервиса событий. 
+  метод сервиса событий вызывает **GetEventByIdAsync** репозитория событий. 
+  Если событие не найдено, то бросает исключение **KeyNotFoundException**, 
+  иначе возвращает объект **EventResponse**, описывающий данное событие
 * **Метод:** `GET`
 * **URL:** `/events/{Id}`
 * **Успешный ответ:** `200 OK`
@@ -202,11 +229,26 @@ dotnet run --project project
 * **Тело запроса**
 ```JSON
 {
-  "title": "string",
-  "description": "string",
-  "startAt": "2026-09-14T08:26:11.257Z",
-  "endAt": "2026-10-14T08:26:11.257Z",
-  "totalSeats": null
+  "title": "Validation Error occurred",
+  "status": 400,
+  "instance": "/events",
+  "errors": {
+    "EndAt": [
+      "Дата начала события должна быть меньше даты окончания события"
+    ],
+    "StartAt": [
+      "Дата начала события должна быть меньше даты окончания события"
+    ]
+  }
+}
+```
+* **Тело ответа:**
+```JSON
+{
+  "title": "incorrect request",
+  "status": 400,
+  "detail": "Validation error: a value for Total Seats must be positive",
+  "instance": "/events"
 }
 ```
 * **Тело ответа:**
@@ -216,8 +258,37 @@ dotnet run --project project
   "status": 400,
   "instance": "/events",
   "errors": {
-    "TotalSeats": [
-      "Необходимо указать общее количество мест на событии"
+    "Title": [
+      "Название события обязательно"
+    ]
+  }
+}
+```
+* **Тело ответа:**
+```JSON
+{
+  "title": "Validation Error occurred",
+  "status": 400,
+  "instance": "/events",
+  "errors": {
+    "EndAt": [
+      "Дата окончания события обязательно"
+    ]
+  }
+}
+```
+* **Тело ответа:**
+```JSON
+{
+  "title": "Validation Error occurred",
+  "status": 400,
+  "instance": "/events",
+  "errors": {
+    "EndAt": [
+      "Дата окончания события обязательно"
+    ],
+    "StartAt": [
+      "Дата начала события обязательно"
     ]
   }
 }
@@ -238,7 +309,19 @@ dotnet run --project project
 
 
 
+
+
+
+
 ## обновить событие целиком; если не найдено — вернуть корректный HTTP-ответ (например, 404)
+- метод принимает в качестве аргумента Guid, EventDto, CancellationToken. Метод обновляет в БД данные объекта события с переданным в качестве аргумента Id
+    данными объекта EventDto, переданного также в качестве аргумента. При этом значение столбца AvailableSeats обновляется значением свойства TotalSeats объекта EventDto
+- EventService.UpdateEventAsync ->
+    EventRepository.IsExistInRepositoryAsync ->
+        DbContext.Events.AnyAsync
+    Event.Create
+    EventRepository.UpdateEvent
+    EventRepository.SaveChangesAsync
 * **Метод:** `PUT`
 * **URL:** `/events/{Id}`
 * **Успешный ответ:** `200 OK`
@@ -258,7 +341,20 @@ dotnet run --project project
   "instance": "/events/d32ae92d-501f-4bd6-8056-a3bb1f36fd0f"
 }
 ```
+* **ответ в случае ошибки - новое значение TotalSeats невалидно:** `409`
+* **Тело ответа:**
+```json
+{
+  "title": "Incorrect request incoming parameter value",
+  "status": 409,
+  "detail": "Total seats cannot be less than the number of seats already taken",
+  "instance": "/events/63ddd565-e8eb-477c-9518-7877130190b6"
+}
+```
 
+
+- ошибки валидации в привязке такие же, как в методе POST /events
+- ошибки валидации при создании Event из EventDto такие же, как в методе POST /events
 
 
 
@@ -292,6 +388,18 @@ dotnet run --project project
   "instance": "/events/d33ae92d-501f-4bd6-8056-a3bb1f36fd0f"
 }
 ```
+* **ответ в случае ошибки на стороне БД - Нарушение FK ограничения:** `409 Conflict`
+* **Тело ответа:**
+```json
+{
+  "title": "Incorrect request incoming parameter value",
+  "status": 409,
+  "detail": "Невозможно удалить событие с ID 04788b33-3cc2-450c-91bb-3171d1692bb8, так как на него уже существуют бронирования.",
+  "instance": "/events/04788b33-3cc2-450c-91bb-3171d1692bb8"
+}
+```
+
+
 
 
 
@@ -342,8 +450,13 @@ dotnet run --project project
 
 
 
-## Модели (папка Models):
-### модель Booking - сущность бронирования события
+
+
+
+
+# Модели (папка Models):
+## модель Booking
+- сущность бронирования события
 **Состав полей:**
 - Id (Guid, обязательное) — уникальный идентификатор брони; Система генерирует id при создании бронирования
 - EventId (Guid, обязательное) — идентификатор события, к которому относится бронь, - суть FK
@@ -354,28 +467,32 @@ dotnet run --project project
 - public void Reject() - метод меняет Status со значением Pending в Status со значнием Rejected, фиксирует время изменения статуса в свойстве ProcessedAt
 - static Booking Create(BookingRequest bookingRequest) - фабричный метод создания объекта сущности Booking.
 
-### модель enum BookingStatus со значениями:
+## модель enum BookingStatus со значениями:
 - Pending = 1  — бронь создана, ожидает обработки;
 - Confirmed = 2 — бронь подтверждена;
 - Rejected = 3 — бронь отклонена.
 
-### модель BookingDto - используется для передачи данных о бронировании при обновлении в хранилище бронирований
+## модель BookingDto 
+- используется для передачи данных о бронировании при обновлении в хранилище бронирований
 ** Состав полей: ** 
 - BookingStatus Status - аналогично полю Booking
 - DateTime? ProcessedAt - аналогично полю Booking
 
-### модель BookingRequest - используется при создании бронирования в хранилище бронирований в классе InMemoryBookingDictionary в методе CreateBooking(BookingRequest bookingRequest)
+## модель BookingRequest 
+- используется при создании бронирования в хранилище бронирований в сервисе бронирований в методе CreateBooking(BookingRequest bookingRequest)
 ** Состав полей: ** 
 - EventId (Guid) — идентификатор события, к которому относится бронь;
 
-### модель BookingResponse - используется как модель возврата объекта брони из хранилища в методе контроллера CreateBookingAsync(Guid eventId), в методе сервиса бронирования GetBookingByIdAsync(Guid bookingId) 
+## модель BookingResponse 
+- используется как модель возврата объекта брони из хранилища в методе контроллера CreateBookingAsync(Guid eventId), в методе сервиса бронирования GetBookingByIdAsync(Guid bookingId) 
 ** Состав полей: **
 - BookingId (Guid) - уникальный id объекта бронирования в хранилище бронировний
 - EventId (Guid) - идентификатор события, к которому относится бронь;
 - Status (BookingStatus) — текущий статус брони;
 
 
-### модель Event - сущность события
+## модель Event 
+- сущность события
 ** Состав полей: **
 - Guid Id - уникальный идентификатор события в хранилище событий 
 - string Title - заголовок события 
@@ -385,11 +502,12 @@ dotnet run --project project
 - int TotalSeats - общее число мест события
 - int AvailableSeats - число совободных мест 
 - Event Create(EventDto eventDto) - фабричный метод создания события, валидирует обязательное поле TotalSeats : значение должно быть > 0 
-- bool TryReserveSeats(int count = 1) - метод резервирования мест. Если свободных место AvailableSeats достаточно для резервирования запрошенного количества, то возвращается true
+- bool ReserveSeats(int count = 1) - метод резервирования мест. Если свободных место AvailableSeats достаточно для резервирования запрошенного количества, то возвращается true
 - void ReleaseSeats(int count = 1) - метод отката резервирования запрошенного количества мест.
 - List<Booking> Bookings - навигационное свойство для связи с сущностью Booking
 
-### модель EventDto - используется как модель входных данных в методе CreateEvent([FromBody] EventDto eventDto) контроллера, в методе CreateEvent(EventDto eventDto) сервиса событий
+## модель EventDto 
+- используется как модель входных данных в методе CreateEventAsync([FromBody] EventDto eventDto) контроллера, в методе CreateEventAsync(EventDto eventDto) сервиса событий
 ** Состав полей: **
 - string Title - заголовок события, обязательное поле (required) 
 - string? Description - описание события, необязательное поле 
@@ -398,7 +516,9 @@ dotnet run --project project
 - int TotalSeats - общее число мест события, обязательное поле (required) 
 Реализует IValidatableObject, для валидирования StartAt и EndAt в привязке: Дата начала события должна быть меньше даты окончания события
 
-### модель EventResponse - используется как модель возврата объекта события из хранилища событий в сервисе событий в методе GetEventResponseById(Guid id) - метод для контролеров, в методе сервиса Событий CreateEvent(EventDto eventDto), в методе PaginatedResult GetAllEvents 
+## модель EventResponse 
+- используется как модель возврата объекта события из хранилища событий в сервисе событий в методе GetEventResponseById(Guid id) - метод для контролеров, 
+  в методе сервиса Событий CreateEventAsync(EventDto eventDto)
 ** Состав полей: **
 - Guid Id - уникальный идентификатор события в хранилище событий 
 - string Title - заголовок события 
@@ -408,7 +528,8 @@ dotnet run --project project
 - int TotalSeats - общее число мест события
 - int AvailableSeats - число совободных мест
 
-### модель PaginatedResult - модель возврата пагинированных событий из хранилища событий
+## модель PaginatedResult 
+- модель возврата пагинированных событий из хранилища событий
 ** Состав полей: **
 - int totalEvents - число событий на странице результата
 - EventResponse[] eventArray - массив EventResponse на странице результата
@@ -421,30 +542,39 @@ dotnet run --project project
 # Сервисы
 
 ## Сервис событий EventService
-- ConcurrentDictionary<Guid,Event> _events - хранилище событий
-- ConcurrentDictionary<Guid, SemaphoreSlim> _semaphoreOfEventId = new(); - словарь семафоров с ключами-идентификаторами событий. Для атомарного резервирования места по Id события в букинг-сервисе и для атомарного отката события при возникновении ошибки во время обработки букинга в фоновом процессе
-- Task<bool> IsExistInRepositoryAsync(Guid id, CancellationToken ct) - асинхронный метод для проверки сущещствования объекта события с Id. Метод иммитирует обращение к БД и принимает токен отмены. Возвращает булево значение
-- Task <PaginatedResult> GetAllEvents(string? title, DateTime? from, DateTime? to,int page = 1, int pageSize = 10, CancellationToken ct = default) - метод получения событий с пагинацией. метод возвращает результаты из хранилища событий , фильтрует их
-        по заголовку (title), по Дате и времени начала события (from), по дате и времени окончания события (to), из отфильтрованной коллекции возвращает страницу с номером page, где каждая страница -- размера pageSize. По умолчанию
+- Task<bool> IsExistInRepositoryAsync(Guid id, CancellationToken ct) - асинхронный метод для проверки сущещствования объекта события с Id. 
+  Метод иммитирует обращение к БД и принимает токен отмены. Возвращает булево значение.
+
+- Task <PaginatedResult> GetAllEvents(string? title, DateTime? from, DateTime? to,int page = 1, int pageSize = 10, CancellationToken ct = default)
+        метод получения событий с пагинацией. метод возвращает результаты из хранилища событий , фильтрует их
+        по заголовку (title), по Дате и времени начала события (from), по дате и времени окончания события (to), 
+        из отфильтрованной коллекции возвращает страницу с номером page, где каждая страница -- размера pageSize. По умолчанию
         page = 1 , pageSize = 10
-- Task<EventResponse> GetEventResponseById(Guid id,CancellationToken ct ) - Возвращает сущность EventResponse, если в хранилище есть объект Event с переданным Id. Выбрасывает исключение KeyNotFoundException в случае отстутвия объекта Event с Id в хранилище.метод для контроллеров.
-- Task<Event> GetEventByIdAsync(Guid id, CancellationToken ct) - Возвращает сущность Event, если в хранилище есть объект Event с переданным Id. Выбрасывает исключение KeyNotFoundException в случае отстутвия объекта Event с Id в хранилище. метод для бизнес-логики в других сервисах -- возвращает Event
-- Task <EventResponse> CreateEventAsync(EventDto eventDto, CancellationToken ct)  - метод создания сущности Event. бросает исключение ValidationException, если eventDto.TotalSeats!.Value < 0
-- public async Task UpdateEventAsync(Guid id, EventDto eventDto,CancellationToken ct)  - метод обновления события. принимает в качестве параметра Id события для обновления, EventDto,CancellationToken. метод для контроллеров.
-- Task UpdateEventByIdAsync(Guid id, Event Event,CancellationToken ct) - метод обновления события. принимает в качестве параметра Id события для обновления, Event. метод для бизнес-логики в других сервисах
+
+- Task<EventResponse> GetEventResponseById(Guid id,CancellationToken ct ) 
+  Возвращает сущность EventResponse, если в хранилище есть объект Event с переданным Id. 
+  Выбрасывает исключение KeyNotFoundException в случае отстутвия объекта Event с Id в хранилище.
+
+- Task <EventResponse> CreateEventAsync(EventDto eventDto, CancellationToken ct)
+  метод создания сущности Event. бросает исключение ValidationException, если eventDto.TotalSeats!.Value < 0
+
+- public async Task UpdateEventAsync(Guid id, EventDto eventDto,CancellationToken ct)
+  метод обновления события. принимает в качестве параметра Id события для обновления, EventDto,CancellationToken. 
+
 - Task DeleteEventAsync(Guid id, CancellationToken ct) - метод удаления события.
 - async Task ReleaseSeatAsync(Guid eventId) - метод для фонового процесса. метод отката.
-- async Task TryReserveSeatsAsync(Guid eventId, CancellationToken ct) - атомарно резервирует одно место для события для букинг-сервиса. Выбрасывает в вызывающий код исключения при отсутсвии события с Id в БД и при нехватке свобдных мест AvailableSeats
-- private AppDbContext _context -- контекс БД.
+- private readonly IEventRepository _eventRepository - репозиторий событий.
 
 
 ## Сервис бронирований BookingService
-- private AppDbContext _context -- контекс БД.
-- private readonly IBookingRepository _bookingStorage - объект хранилища объектов бронирований
+- private readonly IBookingRepository _bookingRepository - репозиторий объектов бронирования
 - private readonly IEventService _eventService - сервис событий
-- private readonly object _bookingLock = new() - объект для синхронизации для защиты критической секции 
-- Task<BookingResponse> CreateBookingAsync(Guid eventId,CancellationToken ct  ) - асинхронный метод создания бронирования. для защиты критической секции использует объект _bookingLock. критическая секция: проверка существования события с помощью _eventService, резервирование билетов на событие
-        выбрасывает исключение KeyNotFoundException в случае отсутсвия события с переданным Id. Выбрасывает исключение NoAvailableSeatsException, если нет доступных мест для резервирования.
+- репозиторий и сервис событий держат один и тот же контекст БД.
+- Task<BookingResponse> CreateBookingAsync(Guid eventId,CancellationToken ct  )
+  метод создания бронирования. Создает объект бронирования, кладет этот объект в кеш репозитория, обращается к сервису событий и в методе 
+  ReserveSeatsAsync сервиса событий резервирует одно место на выбранное
+  событие. В методе ReserveSeatsAsync в случае успеха сохраняется контекст БД, в случае исключения контекст БД не сохраняется, а состяния таблиц Bookings и Events остаются 
+  консистентыми (проблема потерянного билета), так как не был вызван DbContext.SaveChangesAsync() из-за исключения.
 - Task<BookingResponse> GetBookingByIdAsync(Guid bookingId,CancellationToken ct ) - метод возврата объекта бронирования BookingResponse из хранилища по его Id
 
 ## Сервис фоновой обработки бронирований BookingBackgroundService
@@ -453,20 +583,40 @@ dotnet run --project project
 - Таким образом, в памяти есть список Id объектов Booking. Далее алгоритм разбирает все эти Id в параллельном режиме с максимальной степенью параллелизма, равной 10.
 - В цикле Parallel.ForEachAsync(...) алгоритм создает новый scope, делает запрос в ДБ, получает объект Booking.
 - Проверяет есть ли в ДБ объект Event, соответствующий этому объекту Booking, меняет статус объекта Booking, сохраняет новое стотяние в БД.
-- В ходе этих операций могут возникнуть исключения: пользователь отменил операцию, перед сохранение запись Booking удалилась.
+- В ходе этих операций могут возникнуть исключения: пользователь отменил операцию, перед сохранением запись Booking удалилась.
 - Если возникли другие ошибки, то нужно откатить бронирование, то есть вернуть одно место в соответсвтующей строке Event в колонке AvailbleSeats. 
 - Приватный метод RollBackBookingAsync предназначен для того, чтобы в отдельном Scope откатить бронирование с идентификатором бронирвания и соответсвтующим идентификатором события: в одной транзакции меняет оба состяния -- Booking.Status and Event.AvailableSeats
 
 
-## Хранилище броинирований.
-- ConcurrentDictionary<Guid, Booking> _bookings = new() - словарь для хранения объектов бронирований
-- IEnumerable<Booking> GetPending() - метод возвращает все объекты бронирований со статусов Pending
-- BookingResponse[] GetAllBookings() - метод возварщает все объекты броинрований из хранилища. Если в хранилище пустое, то возварщает пустой массив.
-- PaginatedResultBookings GetAllBookingsPaginated - метод, аналогичный методу PaginatedResult GetAllEvents в EventService
-- BookingResponse GetBookingById(Guid bookingId) - метод возвращает объект бронирования из хранилища по его Id. Выбрасывает KeyNotFoundException, если объекта bookingId нет в хранилище
-- void UpdateBooking(Guid bookingId, BookingDto bookingDto) - метод обновляет объект бронирования с Id = bookingId данными из bookingDto.
-- void DeleteBooking(Guid bookingId) - удаляет объект с id= bookingId из хранилища, выбрасывает KeyNotFoundException, если объекта с bookingId нет в хранилище
-- BookingResponse CreateBooking(BookingRequest bookingRequest) - создает объект бронирования в хранилище с уникальным Id, возвращает объект с информацией о созданном бронировании. 
+# Репозитории
+## Репозиторий BookingRepository
+- private readonly AppDbContext _context; - контекст
+- все методы репозитория создают запрос в БД
+- public async Task<Booking?> GetBookingByIdAsync(Guid id, CancellationToken ct = default)
+- public async Task AddBookingAsync(Booking booking, CancellationToken ct = default)
+- public void UpdateBooking(Booking booking)
+- public async Task DeleteBookingAsync(Booking booking, CancellationToken ct = default)
+- public async Task<List<Booking>> GetBookingsAsync(Guid eventId, CancellationToken ct = default)
+- public async Task<List<Booking>> GetAllBookingsFilteredAsync(Specification<Booking> specification, CancellationToken ct = default)
+- public async Task<List<Guid>> GetPendingBookingIds(CancellationToken ct = default)
+- public async Task SaveChangesAsync(CancellationToken ct=default)
+- public async Task RollBackBookingAsync(Guid bookingId, Guid eventId, CancellationToken ct = default)
+- 
+
+## Репозиторий EventRepository
+- private readonly AppDbContext _context;
+- все методы репозитория создают запрос в БД
+- public async Task SaveChangesAsync(CancellationToken ct)
+- public async Task<bool> IsExistInRepositoryAsync(Guid id, CancellationToken ct = default)
+- public async Task<List<Event>> GetEventsAsync(CancellationToken ct = default)
+- public async Task<Event?> GetEventByIdAsync(Guid id, CancellationToken ct = default)
+- public async Task AddEventAsync(Event Event,CancellationToken ct = default)
+- public void UpdateEvent(Event Event)
+- public void DeleteEvent(Event Event)
+- public async Task<int> CountAsync(Specification<Event> specification, CancellationToken ct = default)
+- public async Task<List<Event>> ListEventsFilteredPagedAsync(Specification<Event> specification, CancellationToken ct = default)
+- public async Task<bool> TryReserveSeatAsync(Guid eventId, CancellationToken ct = default)
+
 
 # Контекст БД
 - содержит две таблицы: Events и Bookings
@@ -488,21 +638,68 @@ dotnet run --project project
     - EndAt - обязательное поле
     - TotalSeats - обязательное поле
     - настроена связь с сущностью Bookings 1:N
+    - AvailableSeats - IsConcurrencyToken 
 - конфигурация настроена в BookingConfiguration : IEntityTypeConfiguration<Booking>
     - Id - PK без генерации значения
     - хранение Status как строки в БД
  
-# контекст БД, AppDbContext: DbContext
-- Содержит два DbSet: Events и Bookings
-- в методе OnModelCreating настраивает тип Event, так чтобы свойсвто типа AvailableSeats являлось токеном конкурентности (IsConcurrencyToken), подключает все конфигурации в папке Configurations.
 
 
-
-## глобальная обработка ошибок через кастомный Middleware.
+# глобальная обработка ошибок через кастомный Middleware.
 - Все ошибки возвращаются в стандартизированном JSON-формате по спецификации Problem Details:
 - 400 Bad Request — ошибки валидации входных данных
 - 404 Not Found — запрашиваемое событие с указанным id не найдено
 - 500 Internal Server Error — непредвиденные сбои на стороне сервера
+- 499 ClientClosedRequest - операция отменена пользователем
+
+
+
+
+
+# База данных и миграции (EF Core)
+
+В качестве СУБД используется PostgreSQL. Схема базы данных полностью управляется с помощью миграций Entity Framework Core (`project/Migrations`):
+
+- При запуске приложения, а также при инициализации базы данных в интеграционных тестах, схема создаётся и актуализируется автоматически через вызов `Database.Migrate()` / `Database.MigrateAsync()`. Метод `EnsureCreated()` не используется.
+- История применённых миграций отслеживается в системной таблице `__EFMigrationsHistory`.
+- Конфигурация таблиц и связей описана через Fluent API (`IEntityTypeConfiguration<T>`):
+  - Таблица `Events` — хранит мероприятия; поле `AvailableSeats` настроено как токен оптимистичной конкурентности (`ConcurrencyToken`).
+  - Таблица `Bookings` — хранит бронирования со связью `1 : N` к `Events` и правилом каскадного удаления `ON DELETE RESTRICT` (`DeleteBehavior.Restrict`), запрещающим удаление события при наличии связанных броней.
+
+## Управление миграциями вручную (EF Core CLI)
+
+- Применение миграций к базе данных:
+  - dotnet ef database update --project project
+
+### Команды для работы с миграциями EF Core
+
+- инструмент командной строки `dotnet-ef`:
+  - dotnet tool install --global dotnet-ef
+- Создание новой миграции:
+  - dotnet ef migrations add <ИмяМиграции>
+- Применение миграций к базе данных:
+  - dotnet ef database update
+- Просмотр списка миграций и их статуса
+  - dotnet ef migrations list
+- Удаление последней неприменённой миграции
+  - dotnet ef migrations remove
+
+# Интеграционные тесты
+
+Проект `EventApi.IntegrationTests` содержит интеграционные тесты для проверки работы репозиториев (`EventRepository`, `BookingRepository`) и корректности применения миграций EF Core на реальной СУБД PostgreSQL.
+
+## Требования для запуска
+- Для запуска интеграционных тестов на компьютере должен быть установлен и запущен Docker, так как тесты автоматически поднимают контейнер с базой данных с помощью библиотеки `Testcontainers.PostgreSql` (образ `postgres:16-alpine`).
+
+## Особенности реализации интеграционных тестов
+- Единый контейнер на коллекцию тестов: 
+  все тестовые классы объединены в общую коллекцию xUnit (`ICollectionFixture<PostgresContainerFixture>`) и используют один общий экземпляр контейнера PostgreSQL.
+- Применение миграций:
+  перед каждым тестом база данных очищается и схема создаётся исключительно через `Database.MigrateAsync()`. Проверяется наличие таблицы `__EFMigrationsHistory`, таблиц `Events` и `Bookings`, а также ограничения внешнего ключа `RESTRICT`.
+- Автоматическая очистка: 
+  после завершения всех тестов контейнер PostgreSQL автоматически останавливается и удаляется.
+
+
 
 
 
@@ -517,22 +714,5 @@ dotnet run --project project
 
 
 
-
-
-## потокобезопасность при конкурентных запросах и предотвращение овербукинга
-Метод контроллера CreateEvent принимает значение EventDto с объязательным свойством totalSeats. 
-totalSeats валидируется автоматически в привязке модели. 
-
-
-# Синхронизация
-- в сервисе Событий есть поле private ConcurrentDictionary<Guid, SemaphoreSlim> _semaphoreOfEventId = new() -- словарь семафоров,
-где ключом является Id события. Логика такая. Несколько потоков с запросом на создание букинга по eventId обращаются 
-к сервису событий на резервирование одного билета на один и тот же eventId, и все эти потоки вызывают метод TryReserveAsync (eventId). Поток в методе TryReserveAsync (eventId) 
-захватывает семафор из словаря _semaphoreOfEventId по eventId. Далее проверка события на наличие, обновление объекта события и сохранение события в хранилище, то есть все операции
-от получения объекта события до сохрания его обновленного состояния в хранилище происходят атомарно.
-- в сервисе фоновой обработки бронирований BookingBackgroundService используется SemaphoreSlim _processingSemaphore = new(1, 1) для защиты критической секции. 
-Критическая секция - это проверка на наличие объекта события для броинрования, то есть чтение в хранилище событий, обновление объекта бронирования в хранилище бронирований
-, откат события в случае ошибки, отличной от OperationCanceledException - вызов метода ReleaseSeatAsync. в методе ReleaseSeatAsync так же захватывается семафор, но для защиты другой критической 
-секции -- объекат события конкретного id.  
 
 

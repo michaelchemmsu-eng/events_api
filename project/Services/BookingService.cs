@@ -1,26 +1,29 @@
-﻿using project.CustomExceptions;
-using project.Models;
-using project.DataAccess;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using project.CustomExceptions;
+using project.DataAccess;
+using project.Models;
 using project.Repositories;
+using project.Services.Specifications;
+using System.ComponentModel.DataAnnotations;
 namespace project.Services
 {
 
     public class BookingService: IBookingService
     {
-        //private readonly IBookingRepository _bookingStorage;
+ 
         private readonly ILogger<BookingService> _logger;
         private readonly IEventService _eventService;
         private readonly IBookingRepository _bookingRepository;
 
-        //private readonly AppDbContext _context;
-        public BookingService(ILogger<BookingService> Logger, IEventService EventService, IBookingRepository BookingRepository, AppDbContext context) 
+       
+        public BookingService(ILogger<BookingService> Logger, IEventService EventService, IBookingRepository BookingRepository) 
         {
-            //_bookingStorage = BookingStorage;
+
             _logger = Logger;
             _eventService = EventService;
             _bookingRepository = BookingRepository;
-            //_context = context;
+           
         }
 
         /// <summary>
@@ -34,22 +37,14 @@ namespace project.Services
         /// <exception cref="NoAvailableSeatsException"></exception>
         public async Task<BookingResponse> CreateBookingAsync(Guid eventId, CancellationToken ct = default) 
         {
-                        
-            //using var transaction = await _context.Database.BeginTransactionAsync(ct);
-            // проблема Потерянного билета
-            //  так как ниже по коду TryReserveSeatsAsync делает запрос в БД в обход ChangeTracker
-            // а SaveChangesAsync может завершится с генерацией исключения, не сохранив объект бронирования
-            // в БД, то обе операции TryReserveSeatsAsync
-            // и SaveChangesAsync нужно выполнить в одной транзакции
+             
             try
             {
-                //EventService хранит тот же экземпляр AppDbContext , как так Scope.
+            
                 var NewBookingObj = Booking.Create(new BookingRequest { EventId = eventId });
                 await _bookingRepository.AddBookingAsync(NewBookingObj, ct);
-                await _eventService.ReserveSeatsAsync(eventId,ct);//либо успешно резервирует с коммитом, либо бросает исключение
-
-               // await transaction.CommitAsync(ct);//завершаем транзакцию
-
+                await _eventService.ReserveSeatsAsync(eventId, ct);//либо успешно резервирует, либо бросает исключение
+                await _bookingRepository.SaveChangesAsync();
                 return NewBookingObj.ToBookingResponse();
             }
             catch (KeyNotFoundException)
@@ -84,7 +79,7 @@ namespace project.Services
             try
             {
                 var existingBooking = await _bookingRepository.GetBookingByIdAsync(bookingId, ct);
-                if (existingBooking is null)
+                if (existingBooking is not null)
                     return existingBooking!.ToBookingResponse();
                 else 
                     throw new KeyNotFoundException($"Бронирование с идентификатором {bookingId} не найдено");
@@ -106,6 +101,20 @@ namespace project.Services
                 throw;
             }
 
+        }
+
+
+        public async Task<List<BookingResponse>> GetAllBookingsAsync(
+           string? title,
+           DateTime? from,
+           DateTime? to,
+           int page,
+           int pageSize,
+           CancellationToken ct = default)
+        {
+            //создаем спецификацию для фильтрации
+            var spec = new BookingSearchSpecification(title, from, to, page, pageSize);
+            return await _bookingRepository.GetAllBookingsFilteredAsync(spec, ct);
         }
     }
 }

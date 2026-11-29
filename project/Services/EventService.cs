@@ -1,13 +1,13 @@
 ﻿
+using Docker.DotNet.Models;
+using Microsoft.EntityFrameworkCore;
 using project.CustomExceptions;
 using project.DataAccess;
-
 using project.Models;
+using project.Repositories;
+using project.Services.Specifications;
 using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.EntityFrameworkCore;
-using project.Services.Specifications;
-using project.Repositories;
 using System.Runtime.InteropServices;
 
 namespace project.Services
@@ -18,13 +18,12 @@ namespace project.Services
     public class EventService:IEventService
     {
 
-       // private AppDbContext _context;//в роли Unit of Work
+  
         private readonly IEventRepository _eventRepository;
 
-        public EventService(AppDbContext context) 
+        public EventService(IEventRepository eventRepository)
         {
-            //_context = context;
-            _eventRepository = new EventRepository(context);
+            _eventRepository = eventRepository;
         }
 
 
@@ -47,85 +46,24 @@ namespace project.Services
         public async Task ReserveSeatsAsync(Guid eventId,CancellationToken ct=default) 
         {
 
-            var eventItem = await _eventRepository.GetEventByIdAsync(eventId, ct);
+            //OperationCancelledException, KeyNotFoundException, NoAvailableSeatsException
+            bool res = await _eventRepository.TryReserveSeatAsync(eventId, ct);
+            if (res)
+                return;
 
-            if (eventItem is null)
+            //выяснсяем по какой причине updatedRows =0
+            //до следующей строки другой поток может добавить событие, но маловероятно, что оно при добавлении будет c Id=eventId
+            var eventExists = await _eventRepository.IsExistInRepositoryAsync(eventId, ct);
+            if (!eventExists)
             {
                 throw new KeyNotFoundException($"Событие {eventId} не найдено.");
-
             }
-            eventItem.ReserveSeat();//throws NoAvailableSeatsException if AvailableSeats <=0
-            int retryCount = 0;// счетчик попыток обновления объекта в БД при возникновении конфликта конкурентного доступа
-            bool isSaved = false;
-            
-            while (!isSaved && retryCount < 5) 
+            else
             {
-                try
-                {
-                    await _eventRepository.UpdateEventAsync(eventItem, ct);
-                    
-                    isSaved = true;
-                    await _eventRepository.SaveChangesAsync(ct);
-                }
-                catch (DbUpdateConcurrencyException ex) 
-                {
-                    retryCount++;
-                    /*
-                    нужно дойти до свойства AvailableSeats сущности, которая вызвала конфликт
-                    посмотреть на текущее значение этого свойства в БД
-                    если оно 0, то бросить исключение
-                    если оно >0, то обновить Original Value в соответсвии с DataBase value
-                    AvailbaleSeats обновить в соответсвии с DataBase value
-                    повторить попытку обновления на Current Value.
-                        */
-                    //получаем объект entity , который вызвал конфликт
-                    var entry = ex.Entries[0]; //Gets the entries that were involved in the error. Typically this is a single entry, but in some cases it may be zero or multiple entries.
-                    //достаем из БД данные
-                    var databaseValues = await entry.GetDatabaseValuesAsync(); //Queries the database for copies of the values of the tracked entity as they currently exist in the database
-
-                    if (databaseValues is null)
-                    {
-                        throw new KeyNotFoundException($"Событие {eventId} было удалено другим пользователем.");
-                    }
-
-                    int currentDbSeats = (int)databaseValues[nameof(Event.AvailableSeats)]!;
-
-                    if (currentDbSeats <= 0)
-                    {
-                        throw new NoAvailableSeatsException($"Нет доступных мест для события {eventId}");
-                    }
-
-                    eventItem.AvailableSeats = currentDbSeats - 1;
-                    entry.OriginalValues.SetValues(databaseValues);//Original values are the values that were originally
-                }
-            }
-            if (!isSaved)
-            {
-                throw new Exception("Не удалось забронировать место из-за высокой нагрузки.");
+                throw new NoAvailableSeatsException($"Нет доступных мест для события {eventId}");
             }
 
-            ////первый вариант
-            ////var updatedRows = await _context.Events
-            ////    .Where(e => e.Id == eventId && e.AvailableSeats > 0)
-            ////    .ExecuteUpdateAsync(setter => setter.SetProperty(e => e.AvailableSeats, e => e.AvailableSeats - 1)
-            ////                            ,ct);
-            ////if (updatedRows > 0)
-            ////    return;
-            //////выяснсяем по какой причине updatedRows =0
-            //////до следующей строки другой поток может добавить событие, но маловероятно, что оно при добавлении будет c Id=eventId
-            ////bool eventExists = await _context.Events.AnyAsync(e => e.Id == eventId, ct);
-            ////if (!eventExists)
-            ////{
-            ////    throw new KeyNotFoundException($"Событие {eventId} не найдено.");
-            ////}
-            ////else 
-            ////{
-            ////    throw new NoAvailableSeatsException($"Нет доступных мест для события {eventId}");
-            ////}
-
-
-
-           
+          
 
         }
 
@@ -188,25 +126,6 @@ namespace project.Services
         }
 
 
-        /// <summary>
-        /// Асинхронный метод.
-        /// Возвращает сущность Event, если в хранилище есть объект Event с переданным Id
-        /// Выбрасывает исключение KeyNotFoundException в случае отстутвия объекта Event с Id в хранилище
-        /// </summary>
-        /// <param name="id">идентификатор сущности</param>
-        /// <param name="ct">токен отмены</param>
-        /// <returns>Event or throws KeyNotFoundException</returns>
-        /// <exception cref="KeyNotFoundException"></exception>
-        // метод для бизнес-логики в других сервисах -- возвращает Event
-        //public async Task <Event> GetEventByIdAsync(Guid id, CancellationToken ct = default)
-        //{
-        //    var EventObj = await _context.Events.FirstOrDefaultAsync(e => e.Id == id, ct);
-        //    if (EventObj is null)
-        //    {
-        //        throw new KeyNotFoundException($"Событие с идентификатором '{id}' не найдено.");
-        //    }
-        //    return EventObj;
-        //}
 
 
         /// <summary>
@@ -217,7 +136,7 @@ namespace project.Services
         /// <returns></returns>
         public async Task <EventResponse> CreateEventAsync(EventDto eventDto, CancellationToken ct = default) 
         {
-            var newEvent = Event.Create(eventDto);//бросает исключение, если eventDto.TotalSeats!.Value < 0
+            var newEvent = Event.Create(eventDto);//бросает исключение, если eventDto.TotalSeats!.Value <= 0
             await _eventRepository.AddEventAsync(newEvent, ct);
             await _eventRepository.SaveChangesAsync(ct);
             return newEvent.ToEventResponse();
@@ -231,45 +150,26 @@ namespace project.Services
         /// <param name="eventDto">EventDto</param>
         /// <param name="ct">токен отмены</param>
         /// <exception cref="KeyNotFoundException"></exception>
-        // метод для контроллеров
-        public async Task UpdateEventAsync(Guid id, EventDto eventDto, CancellationToken ct = default) 
+        public async Task UpdateEventAsync(Guid id, EventDto eventDto, CancellationToken ct = default)
         {
 
-            var existingEvent = await _eventRepository.GetEventByIdAsync(id, ct);
-            if (existingEvent is null) 
-            {
+            var eventFromDB = await _eventRepository.GetEventByIdAsync(id, ct);
+            if (eventFromDB is null)
                 throw new KeyNotFoundException($"Event with the key {id} is not found");
-            }
-            
-            existingEvent.UpdateFromDto(eventDto);
-            await _eventRepository.UpdateEventAsync(existingEvent,ct);
+            int TakenSeatsCount = eventFromDB.TotalSeats - eventFromDB.AvailableSeats;
+            if (TakenSeatsCount > eventDto.TotalSeats)
+                throw new NoAvailableSeatsException("Total seats cannot be less than the number of seats already taken");
+
+            eventFromDB.UpdateFromDto(eventDto);
+            eventFromDB.AvailableSeats -= TakenSeatsCount;
+
+
+            _eventRepository.UpdateEvent(eventFromDB);
             await _eventRepository.SaveChangesAsync(ct);
+
 
         }
 
-        /// <summary>
-        /// метод обновления события.
-        /// принимает в качестве параметра Id события для обновления, Event 
-        /// </summary>
-        /// <param name="id">ID события</param>
-        /// <param name="Event">Event</param>
-        /// <param name="ct">токен отмены</param>
-        /// <exception cref="KeyNotFoundException"></exception>
-        // метод для бизнес-логики в других сервисах
-        //public async Task UpdateEventByIdAsync(Guid id, Event Event, CancellationToken ct = default)
-        //{
-
-        //    var existingEvent = await _eventRepository.GetEventByIdAsync(id,ct);
-
-        //    if (existingEvent is null)
-        //    {
-        //        throw new KeyNotFoundException($"Event with the key {id} is not found");
-        //    }
-        //    _context.Entry(existingEvent).CurrentValues.SetValues(Event);//mapping
-        //    await _context.SaveChangesAsync(ct);
-
-
-        //}
 
         /// <summary>
         /// метод удаления события из хранилища
@@ -279,13 +179,22 @@ namespace project.Services
         /// <exception cref="KeyNotFoundException"></exception>
         public async Task DeleteEventAsync(Guid id, CancellationToken ct) 
         {
+            //делать или не делать .Include(e => e.Bookings) -- вот в чем вопрос
             var existingEvent = await _eventRepository.GetEventByIdAsync(id, ct);
             if (existingEvent is null)
             {
                 throw new KeyNotFoundException($"Event with the key {id} is not found");
             }
-            await _eventRepository.DeleteEventAsync(existingEvent, ct);
-            await _eventRepository.SaveChangesAsync(ct);
+            try
+            {
+                _eventRepository.DeleteEvent(existingEvent);
+                //елси на событие ссылается объект букинга, то выбросит ошибку DbUpdateException. См на конфигурацию.
+                await _eventRepository.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException ex) 
+            {
+                throw new InvalidOperationException( $"Невозможно удалить событие с ID {id}, так как на него уже существуют бронирования.", ex);
+            }
 
 
         }
