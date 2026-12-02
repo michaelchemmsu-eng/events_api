@@ -1,14 +1,9 @@
 ﻿
-using Docker.DotNet.Models;
 using Microsoft.EntityFrameworkCore;
-using project.CustomExceptions;
-using project.DataAccess;
 using project.Models;
 using project.Repositories;
 using project.Services.Specifications;
-using System.Collections.Concurrent;
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
+using project.CustomExceptions;
 
 namespace project.Services
 {

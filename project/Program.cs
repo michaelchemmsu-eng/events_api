@@ -1,5 +1,5 @@
 
-using Microsoft.AspNetCore.Diagnostics;
+using Infrastructure.DIRegistration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project.DataAccess;
@@ -54,19 +54,22 @@ namespace project
                 };
             });
 
-            builder.Services.AddScoped<IEventRepository, EventRepository>();
-            builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+            //builder.Services.AddScoped<IEventRepository, EventRepository>();
+            //builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+            // регистрация контекста
+            string connectionString = builder.Configuration.GetConnectionString("Default");
+            builder.Services.RepositoryRegister(connectionString);
 
             builder.Services.AddScoped<IEventService, EventService>();
             builder.Services.AddScoped<IBookingService, BookingService>();
 
 
-            //builder.Services.AddSingleton<IBookingRepository, InMemoryBookingDictionary>();
+       
        
             builder.Services.AddHostedService<BookingBackgroundService>();
 
-            // регистрация контекста
-            builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+       
+            //builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 
             builder.Services.AddProblemDetails(); 

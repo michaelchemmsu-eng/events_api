@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using project.Services.EventSpecificator;
+﻿using project.Services.EventSpecificator;
 using project.Models;
 
 namespace project.Services.Specifications

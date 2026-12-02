@@ -8,8 +8,6 @@ using project.DataAccess;
 using project.Models;
 using project.Repositories;
 using project.Services;
-using Testcontainers.PostgreSql;
-using Xunit;
 
 
 namespace BookingService.Test

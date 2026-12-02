@@ -1,7 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-
 using project.Models;
-
 namespace project.DataAccess
 {
     public class AppDbContext: DbContext

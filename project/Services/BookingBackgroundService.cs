@@ -1,9 +1,5 @@
-﻿using Castle.Core.Logging;
-using Microsoft.EntityFrameworkCore;
-using project.DataAccess;
-using project.Models;
+﻿using Microsoft.EntityFrameworkCore;
 using project.Repositories;
-using project.Services.Specifications;
 
 namespace project.Services
 {

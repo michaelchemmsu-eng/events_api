@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using project.CustomExceptions;
-using Renci.SshNet.Sftp;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Middlewares

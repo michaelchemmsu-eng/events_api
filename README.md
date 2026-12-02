@@ -707,12 +707,19 @@ dotnet run --project project
 
 ## пример сценария использования
 запрос на создание бронирования события с Id 317f1592-9109-4050-a6ea-a8ada60dcaf0:
-```https://localhost:7087/events/317f1592-9109-4050-a6ea-a8ada60dcaf0/book
+```https://localhost:7087/events/317f1592-9109-4050-a6ea-a8ada60dcaf0/book```
 запрос на получение статуса бронирования с Id 8e318042-0986-46cd-a641-2d4ec6769b4c:
-```https://localhost:7087/bookings/8e318042-0986-46cd-a641-2d4ec6769b4c
+```https://localhost:7087/bookings/8e318042-0986-46cd-a641-2d4ec6769b4c```
 
 
 
 
 
 
+# слои Clean-Architecture 
+## слой Domdain
+- сущности
+  - Event.cs
+  - Booking.cs
+  - enum BookingStatus
+  - 

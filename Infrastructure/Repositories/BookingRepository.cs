@@ -1,8 +1,6 @@
-﻿using Castle.Core.Logging;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using project.DataAccess;
 using project.Models;
-using project.Services;
 using project.Services.EventSpecificator;
 namespace project.Repositories
 {

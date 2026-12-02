@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
+﻿using Microsoft.AspNetCore.Mvc;
 using project.CustomExceptions;
 using project.Models;
 using project.Services;
