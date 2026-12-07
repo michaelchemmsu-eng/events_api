@@ -96,7 +96,6 @@ namespace project
             }
 
             app.UseMiddleware<ExceptionHandlingMiddleware>();
-            //app.UseExceptionHandler();
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseHttpsRedirection();

@@ -1,9 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using project.DataAccess;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
 using Testcontainers.PostgreSql;
 
 namespace EventApi.IntegrationTests

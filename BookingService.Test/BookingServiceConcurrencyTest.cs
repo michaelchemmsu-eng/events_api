@@ -1,8 +1,8 @@
 ﻿using EventApi.IntegrationTests;
-using Microsoft.EntityFrameworkCore;
+
 using Microsoft.Extensions.Logging;
 using Moq;
-using Npgsql;
+
 using project.CustomExceptions;
 using project.DataAccess;
 using project.Models;
