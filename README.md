@@ -13,7 +13,7 @@ RESTful API сервис для управления событиями.
 ### 1. Клонирование репозитория и переход в ветку
 Если репозиторий еще не склонирован:
 ```bash
-git clone -b sprint-6 https://github.com/michaelchemmsu-eng/events_api.git
+git clone -b sprint-7 https://github.com/michaelchemmsu-eng/events_api.git
 cd events_api
 ```
 
@@ -78,7 +78,7 @@ dotnet run --project project
 - это проект project. Этот слой предоставляет пользователю доступ к реализуемым Use Case.
   Здесь объявлены контроллеры и эндпоинты, предоставляющие API для фронтенда.
 - в папке Controllers файлы контроллеров, в папке Middlewares - класс кастомного middleware, отвечает за перехват и обработку исключений
-  , а также за оборачивает ответ с исключением в ProblemDetails и отправляет его пользователю. 
+  , а также оборачивает ответ с исключением в ProblemDetails и отправляет его пользователю. 
 - в папке Services лежит BookingBackgroundServic- фоновый сервис, который обрабатывает объекты бронирования в БД, 
   которые имеют статус pending. Главный цикл с интервалом TimePause - приватное поле с типом TimeSpan - проверяет все записи в таблице Bookings на наличие 
   записей со значением Status, равным pending, возвращает из БД все Id таких записей, причем эта операция извлечения списка Id осуществляется в отдельном Scope.
@@ -707,20 +707,20 @@ dotnet run --project project
 ## Управление миграциями вручную (EF Core CLI)
 
 - Применение миграций к базе данных:
-  - dotnet ef database update --project project
+  - dotnet ef database update --project Infrastructure --startup-project project
 
 ### Команды для работы с миграциями EF Core
 
 - инструмент командной строки `dotnet-ef`:
   - dotnet tool install --global dotnet-ef
 - Создание новой миграции:
-  - dotnet ef migrations add <ИмяМиграции>
+  - dotnet ef migrations add <ИмяМиграции> --project Infrastructure --startup-project project
 - Применение миграций к базе данных:
-  - dotnet ef database update
+  - dotnet ef database update --project Infrastructure --startup-project project
 - Просмотр списка миграций и их статуса
-  - dotnet ef migrations list
+  - dotnet ef migrations list --project Infrastructure --startup-project project
 - Удаление последней неприменённой миграции
-  - dotnet ef migrations remove
+  - dotnet ef migrations remove --project Infrastructure --startup-project project
 
 # Интеграционные тесты
 
