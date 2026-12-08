@@ -44,5 +44,7 @@ namespace project.Services
            int page,
            int pageSize,
            CancellationToken ct = default);
+
+        Task ProcessBookingAsync(Guid BookingId, CancellationToken ct = default);
     }
 }

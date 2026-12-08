@@ -33,6 +33,7 @@ namespace project.Services
                 try
                 {
                     await ProcessBookingsAsync(stoppingToken);//
+                    await Task.Delay(TimePause, stoppingToken);
 
                 }
                 catch (OperationCanceledException)
@@ -44,7 +45,7 @@ namespace project.Services
                 {
                     _logger.LogError(ex, "Глобальный сбой при обработке бронирований. Повторная попытка через {Delay} сек.", TimePause.TotalSeconds);
                 }
-                await Task.Delay(TimePause, stoppingToken);
+               
 
             }
 
@@ -87,55 +88,8 @@ namespace project.Services
                 using (var scope = _scopeFactory.CreateScope()) 
                 {
 
-                    var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
-
-                    var booking = await bookingRepository.GetBookingByIdAsync(bookingId, ct);
-
-                    if (booking is null)
-                    {
-                        return;
-                    }
-
-                    Guid currentEventId = booking.EventId;
-
-                    try 
-                    {
-                        //сломалась одна конкретная бронь, то мы логируем ошибку и откатываем изменения по этой брони,
-                        //но не прерываем обработку других бронирований
-                        var eventRepository = scope.ServiceProvider.GetRequiredService<IEventRepository>();
-                        bool eventExists = await eventRepository.IsExistInRepositoryAsync(booking!.EventId, ct);
-                        if (eventExists)
-                        {
-                            booking!.Confirm();
-                        }
-                        else
-                        {
-                            //потому что не существует в бд 
-                            booking!.Reject();
-                        }
-                        //здесь другой поток потенциально может удалить Event. Но в БД Booking имеет FK ограничение, поэтому
-                        // либо Event не удалится, либо сработает каскадное удаление -- удалится booking, который ссылается на этот удаляющийся Event
-                        //допустим сработало каскадное удаление и объекта booking, который сейчас хранится в памяти, нет в БД
-                        // UPDATE Bookings Set Status = BookingsStatus.Confirmed Where Id = bookingId и EF Core выбросит ошибку
-                        await bookingRepository.SaveChangesAsync(ct);
-
-                    }
-                    catch (OperationCanceledException)
-                    {
-
-                        throw;
-                    }
-                    catch (DbUpdateConcurrencyException)
-                    {
-                        _logger.LogWarning("Бронирование {BookingId} было удалено другим процессом до подтверждения.", bookingId);
-                        //исключение не пробрасывается
-                    }
-                    catch (Exception)
-                    {
-                        _logger.LogError("Ошибка во время обработки бронирования с Id {BookingId}. Откат бронирования...", bookingId);
-                        await RollBackBookingAsync(bookingId, currentEventId, ct);
-                    }
-
+                   var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
+                   await bookingService.ProcessBookingAsync(bookingId, ct);
                 }
 
 
@@ -143,32 +97,7 @@ namespace project.Services
             
         }
 
-        //метод для отката
-        private async Task RollBackBookingAsync(Guid bookingId, Guid eventId, CancellationToken ct)
-        {
-            //нужен объект контекста, но он scoped. Поэтому создает еще один Scope
-            using (var scope = _scopeFactory.CreateScope())
-            {
-
-                try
-                {
-                    var bookingRepository = scope.ServiceProvider.GetRequiredService<IBookingRepository>();
-                    await bookingRepository.RollBackBookingAsync(bookingId, eventId, ct);
-                }
-                catch (OperationCanceledException)
-                {
-
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogCritical(ex, "Не удалось откатить бронирование {BookingId}", bookingId);
-                    //throw;
-                }
-
-            }
-
-        }
+       
 
     }
 }

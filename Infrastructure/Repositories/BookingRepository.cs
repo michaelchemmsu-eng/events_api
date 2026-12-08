@@ -7,7 +7,8 @@ namespace project.Repositories
     public class BookingRepository: IBookingRepository
     {
         private readonly AppDbContext _context;
-     
+
+        //откат pedding бронирования, если событие не существует в БД
         public async Task RollBackBookingAsync(Guid bookingId, Guid eventId, CancellationToken ct = default) 
         {
            
@@ -15,12 +16,17 @@ namespace project.Repositories
 
 
                 
-                await _context.Bookings
-                    .Where(b => b.Id == bookingId)
-                    .ExecuteUpdateAsync(setter => setter.SetProperty(b => b.Status, BookingStatus.Rejected), ct);
-                await _context.Events.Where(e => e.Id == eventId)
-                    .ExecuteUpdateAsync(setter => setter.SetProperty(e => e.AvailableSeats, e => e.AvailableSeats + 1), ct);
-
+                var updatedBookings = await _context.Bookings
+                .Where(b => b.Id == bookingId && b.Status == BookingStatus.Pending)
+                .ExecuteUpdateAsync(setter => setter
+                    .SetProperty(b => b.Status, BookingStatus.Rejected)
+                    .SetProperty(b => b.ProcessedAt, DateTime.UtcNow), ct);
+                
+            if (updatedBookings > 0)
+                {
+                    await _context.Events.Where(e => e.Id == eventId)
+                        .ExecuteUpdateAsync(setter => setter.SetProperty(e => e.AvailableSeats, e => e.AvailableSeats + 1), ct);
+                }
 
 
                 await transaction.CommitAsync(ct);
@@ -80,7 +86,16 @@ namespace project.Repositories
 
         public async Task SaveChangesAsync(CancellationToken ct=default) 
         {
-            await _context.SaveChangesAsync(ct);
+            try
+            {
+                await _context.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                // Проверяем: если удалили именно Booking, кидаем понятное сервису исключение
+
+                throw new KeyNotFoundException("Бронирование было удалено параллельным процессом.", ex);
+            }
         }
     }
 }

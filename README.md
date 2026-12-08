@@ -79,11 +79,27 @@ dotnet run --project project
   Здесь объявлены контроллеры и эндпоинты, предоставляющие API для фронтенда.
 - в папке Controllers файлы контроллеров, в папке Middlewares - класс кастомного middleware, отвечает за перехват и обработку исключений
   , а также оборачивает ответ с исключением в ProblemDetails и отправляет его пользователю. 
-- в папке Services лежит BookingBackgroundServic- фоновый сервис, который обрабатывает объекты бронирования в БД, 
-  которые имеют статус pending. Главный цикл с интервалом TimePause - приватное поле с типом TimeSpan - проверяет все записи в таблице Bookings на наличие 
-  записей со значением Status, равным pending, возвращает из БД все Id таких записей, причем эта операция извлечения списка Id осуществляется в отдельном Scope.
+- в папке Services лежит BookingBackgroundServic - фоновый сервис, 
+  который обрабатывает объекты бронирования в БД,  которые имеют статус pending.
+  Алгоритм:
+  Главный цикл с интервалом TimePause - приватное поле с типом TimeSpan - вызывает метод ProcessBookingsAsync. 
+  Метод извлекает из БД все Id объектов Booking, которые имеют статус pending, в отдельном scope. 
+  Далее в параллельном режиме в цикле обрабатываются Id объектов booking с статусом pending в отдельном scope. 
+  За обработку одного Id отвечает метод ProcessBookingAsync(Guid bookingId, CancellationToken ct) сервиса BookingService.
+  по id получаем объект booking
+  и проверяем существует ли объект event по Event Id.
+  если существует, то booking.Confirm(),
+  елси не существует, то booking.Reject().
+  сохраняем измнененное состояние объекта booking в БД.
 
-
+  BookingService.ProcessBookingAsync может генерировать исключения.
+  OperationCanceledException пробрасывается в главный цикл, который завершает работу фонового сервиса.
+  _bookingRepository.SaveChangesAsync(ct) в теле BookingService.ProcessBookingAsync может генерировать исключение DbUpdateConcurrencyException, 
+  если объект booking был удален другим процессом до сохранения изменений. но DbUpdateConcurrencyException -- это слой Infrastructure, а BookingService -- слой Application. 
+  Поэтому в методе BookingRepository.SaveChangesAsync, который лежит в слое Infrastructure, перехватываем исключение DbUpdateConcurrencyException и генерируем исключение KeyNotFoundException,
+  которое перехватывается в методе BookingService.ProcessBookingAsync.
+  другие ошибки во время обработки -- > логируются и вызывается метод RollBackBookingAsync(bookingId, currentEventId, ct) репозитория BookingRepository,
+  который откатывает изменения в объекте booking в БД. Есди во время отката возникли исключения, то это критическая ошибка, которая логируется, но не пробрасывается дальше.
 
 
 ## Фильтрация и пагинация событий (`GET /events`)

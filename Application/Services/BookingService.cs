@@ -1,8 +1,9 @@
-﻿using project.CustomExceptions;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using project.CustomExceptions;
 using project.Models;
 using project.Repositories;
 using project.Services.Specifications;
-using Microsoft.Extensions.Logging;
 namespace project.Services
 {
 
@@ -13,7 +14,60 @@ namespace project.Services
         private readonly IEventService _eventService;
         private readonly IBookingRepository _bookingRepository;
 
-       
+        public async Task ProcessBookingAsync(Guid bookingId, CancellationToken ct = default) 
+        {
+            var booking = await _bookingRepository.GetBookingByIdAsync(bookingId, ct);
+            //объект booking не существует в БД
+            if (booking is null)
+            {
+                _logger.LogWarning("Бронирование {BookingId} уже не существует в БД (возможно, было удалено). Пропуск обработки.", bookingId);
+                return;
+            }
+            Guid currentEventId = booking.EventId;
+
+            try 
+            {
+                bool eventExists = await _eventService.IsExistInRepositoryAsync(currentEventId, ct);
+                if (eventExists)
+                {
+                    booking!.Confirm();
+                }
+                else
+                {
+                    //потому что не существует в бд 
+                    booking!.Reject();
+                }
+                //здесь другой поток потенциально может удалить Event. Но в БД Booking имеет FK ограничение, поэтому
+                // либо Event не удалится, либо сработает каскадное удаление -- удалится booking, который ссылается на этот удаляющийся Event
+                //допустим сработало каскадное удаление и объекта booking, который сейчас хранится в памяти, нет в БД
+                // UPDATE Bookings Set Status = BookingsStatus.Confirmed Where Id = bookingId и EF Core выбросит ошибку
+                await _bookingRepository.SaveChangesAsync(ct);
+
+            }
+            catch (OperationCanceledException)
+            {
+
+                throw;
+            }
+            catch (KeyNotFoundException)
+            {
+                _logger.LogWarning("Бронирование {BookingId} было удалено другим процессом до подтверждения.", bookingId);
+            }
+            catch (Exception)
+            {
+                _logger.LogError("Ошибка во время обработки бронирования с Id {BookingId}. Откат бронирования...", bookingId);
+                try {
+                    await _bookingRepository.RollBackBookingAsync(bookingId, currentEventId, ct);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Ошибка при откате бронирования с Id {BookingId}.", bookingId);
+                }
+            }
+        }
+
+
+
         public BookingService(ILogger<BookingService> Logger, IEventService EventService, IBookingRepository BookingRepository) 
         {
 
