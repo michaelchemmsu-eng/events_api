@@ -33,64 +33,67 @@ namespace project.Repositories
                     isSaved = true;
 
                 }
-                catch (DbUpdateException ex) 
+
+                //ошибка при оптимистичной конкуренции
+                catch (DbUpdateConcurrencyException ex) 
                 {
-                    //получить объект entry из-за которого исклбчение 
-                    //если это не команда модификации, то пробросить искл
-                    //если команда модификации, то проверить AvailableSeats - оно Concurrency Token
-                    //получить значение свойства из БД
-                    //проверить, сколько мест занято в БД
-                    //проверить хватит ли число мест , которое идет на модификацию.
                     retryCount++;
                     var entry = ex.Entries.FirstOrDefault(e => e.Entity is Event);
-
-                    //entry = null означает, что исключение возникло не из-за команды модификации сущности Event, а из-за другой сущности. В этом случае пробрасываем исключение дальше.
-                    //если entry не null, то это означает, что исключение возникло из-за команды модификации сущности Event.
-                    //entry.State != EntityState.Modified означает, что состояние сущности не является "Modified",
-                    //что может указывать на то, что сущность была удалена или не была изменена. В этом случае также пробрасываем исключение дальше.
                     if (entry is null)
                         throw;
-
-                    if (entry.State != EntityState.Modified)
-                    {
-                        //FK violation. номер кода ошибки для нарушения внешнего ключа в PostgreSQL - 23503
-                        if (ex.InnerException is Npgsql.PostgresException pgEx && pgEx.SqlState == "23503")
-                        {
-                            Guid eventId = ((Event)entry.Entity).Id;
-                            throw new EventHasLinkedBookingException(eventId);
-                        }
-                    }
                     var entity = (Event)entry.Entity;
-
-
-
-
-
-
                     //актуальные значения из БД
                     var databaseValues = await entry.GetDatabaseValuesAsync(ct);
                     if (databaseValues is null)
                     {
-
                         throw new KeyNotFoundException($"Событие {entity.Id} было удалено другим пользователем.");
                     }
-                    int currentDbAvailableSeats = (int)databaseValues[nameof(Event.AvailableSeats)]!;
-                    int currentDbTotalSeats = (int)databaseValues[nameof(Event.TotalSeats)]!;
 
 
-
-
-
-
-
-                    int takenSeatsCount = currentDbTotalSeats - currentDbAvailableSeats;
-                    if (takenSeatsCount > entity.TotalSeats)
+                    //изменение конкурентного токена при удалении и при обновлении
+                    if (entry.State == EntityState.Deleted) 
                     {
-                        throw new NoAvailableSeatsException($"Нет доступных мест для события {entity.Id}");
+                        entry.OriginalValues.SetValues(databaseValues);
+                        continue;
                     }
-                    entity.AvailableSeats = entity.TotalSeats - takenSeatsCount;
-                    entry.OriginalValues.SetValues(databaseValues);
+                    if (entry.State == EntityState.Modified)
+                    {
+                        int currentDbAvailableSeats = (int)databaseValues[nameof(Event.AvailableSeats)]!;
+                        int currentDbTotalSeats = (int)databaseValues[nameof(Event.TotalSeats)]!;
 
+
+                        int takenSeatsCount = currentDbTotalSeats - currentDbAvailableSeats;
+                        if (takenSeatsCount > entity.TotalSeats)
+                        {
+                            throw new NoAvailableSeatsException($"Нет доступных мест для события {entity.Id}");
+                        }
+                        entity.AvailableSeats = entity.TotalSeats - takenSeatsCount;
+                        entry.OriginalValues.SetValues(databaseValues);
+                    }
+                    else 
+                    {
+                        throw;
+                    }
+
+                }
+
+                //ошибка БД
+                catch (DbUpdateException ex)
+                {
+                    var entry = ex.Entries.FirstOrDefault(e => e.Entity is Event);
+                    if (entry is null)
+                        throw;
+
+                    var eventId = ((Event)entry.Entity).Id;
+
+                    //FK violation. номер кода ошибки для нарушения внешнего ключа в PostgreSQL - 23503
+                    if (ex.InnerException is Npgsql.PostgresException pgEx && pgEx.SqlState == "23503")
+                    {
+                 
+                        throw new EventHasLinkedBookingException(eventId);
+                    }
+                    throw;
+  
 
                 }
             }
