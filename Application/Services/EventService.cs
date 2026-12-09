@@ -1,6 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
-using project.Models;
+﻿using project.Models;
 using project.Repositories;
 using project.Services.Specifications;
 using project.CustomExceptions;
