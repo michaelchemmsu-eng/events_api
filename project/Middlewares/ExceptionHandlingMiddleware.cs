@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Domain.CustomExceptions;
+using Microsoft.AspNetCore.Mvc;
 using project.CustomExceptions;
 using System.ComponentModel.DataAnnotations;
 
@@ -30,6 +31,7 @@ namespace project.Middlewares
                     OperationCanceledException => (StatusCodes.Status499ClientClosedRequest, "Operation was cancelled"),
 
                     //409 conflict
+                    EventHasLinkedBookingException => (StatusCodes.Status409Conflict, "Event has linked booking"),
                     NoAvailableSeatsException => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
                     InvalidOperationException 
                         => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
@@ -40,6 +42,7 @@ namespace project.Middlewares
                     ArgumentException or 
                     ValidationException or
                     BadHttpRequestException => (StatusCodes.Status400BadRequest, "incorrect request"),
+
 
                     //500 Internal Server Error для непредвиденных ошибок.
                     _ => (StatusCodes.Status500InternalServerError, "Internal server error")

@@ -3,6 +3,7 @@ using project.CustomExceptions;
 using project.DataAccess;
 using project.Models;
 using project.Services.EventSpecificator;
+using Domain.CustomExceptions;
 namespace project.Repositories
 
 {
@@ -27,11 +28,12 @@ namespace project.Repositories
             {
                 try
                 {
+                    //при изменении Concurrency Token бросит DbUpdateConcurrencyException: DbUpdateException
                     await _context.SaveChangesAsync(ct);
                     isSaved = true;
 
                 }
-                catch (DbUpdateConcurrencyException ex) 
+                catch (DbUpdateException ex) 
                 {
                     //получить объект entry из-за которого исклбчение 
                     //если это не команда модификации, то пробросить искл
@@ -41,9 +43,23 @@ namespace project.Repositories
                     //проверить хватит ли число мест , которое идет на модификацию.
                     retryCount++;
                     var entry = ex.Entries.FirstOrDefault(e => e.Entity is Event);
-                    
-                    if (entry is null || entry.State != EntityState.Modified)
+
+                    //entry = null означает, что исключение возникло не из-за команды модификации сущности Event, а из-за другой сущности. В этом случае пробрасываем исключение дальше.
+                    //если entry не null, то это означает, что исключение возникло из-за команды модификации сущности Event.
+                    //entry.State != EntityState.Modified означает, что состояние сущности не является "Modified",
+                    //что может указывать на то, что сущность была удалена или не была изменена. В этом случае также пробрасываем исключение дальше.
+                    if (entry is null)
                         throw;
+
+                    if (entry.State != EntityState.Modified)
+                    {
+                        //FK violation. номер кода ошибки для нарушения внешнего ключа в PostgreSQL - 23503
+                        if (ex.InnerException is Npgsql.PostgresException pgEx && pgEx.SqlState == "23503")
+                        {
+                            Guid eventId = ((Event)entry.Entity).Id;
+                            throw new EventHasLinkedBookingException(eventId);
+                        }
+                    }
                     var entity = (Event)entry.Entity;
 
 

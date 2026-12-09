@@ -174,22 +174,18 @@ namespace project.Services
         /// <exception cref="KeyNotFoundException"></exception>
         public async Task DeleteEventAsync(Guid id, CancellationToken ct) 
         {
-            //делать или не делать .Include(e => e.Bookings) -- вот в чем вопрос
+        
             var existingEvent = await _eventRepository.GetEventByIdAsync(id, ct);
             if (existingEvent is null)
             {
                 throw new KeyNotFoundException($"Event with the key {id} is not found");
             }
-            try
-            {
-                _eventRepository.DeleteEvent(existingEvent);
-                //елси на событие ссылается объект букинга, то выбросит ошибку DbUpdateException. См на конфигурацию.
-                await _eventRepository.SaveChangesAsync(ct);
-            }
-            catch (DbUpdateException ex) 
-            {
-                throw new InvalidOperationException( $"Невозможно удалить событие с ID {id}, так как на него уже существуют бронирования.", ex);
-            }
+          
+            _eventRepository.DeleteEvent(existingEvent);
+            //елси на событие ссылается объект букинга, то выбросит ошибку EventHasLinkedBookingException. См на конфигурацию.
+            await _eventRepository.SaveChangesAsync(ct);
+        
+
 
 
         }
