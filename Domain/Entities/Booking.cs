@@ -29,12 +29,12 @@
         /// </summary>
         /// <param name="bookingRequest"></param>
         /// <returns></returns>
-        public static Booking Create (BookingRequest bookingRequest) 
+        public static Booking Create (Guid eventId) 
         {
             return new Booking 
             {
                 Id = Guid.NewGuid(),
-                EventId = bookingRequest.EventId
+                EventId = eventId
             };
         }
 

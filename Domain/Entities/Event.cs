@@ -63,6 +63,11 @@ namespace project.Models
                 throw new ValidationException("Validation error: TotalSeats must be a positive value");
             }
 
+            if (EndAt <= StartAt)
+            {
+                throw new ValidationException("Validation error: End Time must be after Start Time");
+            }
+
             return new Event
             {
                 Id = Guid.NewGuid(),
@@ -108,27 +113,19 @@ namespace project.Models
         /// обновить значения свойств Event из EventDto, если они не null. Используется в методе UpdateEventAsync сервиса EventService
         /// </summary>
         /// <param name="eventDto"></param>
-        public void UpdateFromDto(EventDto eventDto) 
+        public void UpdateDetails(string title, string? description, DateTime startAt, DateTime endAt, int totalSeats)
         {
-            //получить все свойства EventDto через reflection и присвоить их значения свойствам Event, если они не null
-            var eventDtoProperties = typeof(EventDto).GetProperties();
-            //пройтись в цикле по всем propertyInfo EventDto и присвоить их значения свойствам Event, если они не null
-            foreach (var property in eventDtoProperties)
-            {
-                var value = property.GetValue(eventDto);
-                if (value != null)
-                {
-                    var eventProperty = typeof(Event).GetProperty(property.Name);
-                    if (eventProperty != null)
-                    {
-                        eventProperty.SetValue(this, value);
-                    }
-                }
-            }
-            //можно было бы просто присвоить
-            var eventPropertyAvailableSeats = typeof(Event).GetProperty("AvailableSeats");
-            eventPropertyAvailableSeats?.SetValue(this, eventDto.TotalSeats);
+            if (endAt <= startAt)
+                throw new ArgumentException("Дата окончания не может быть раньше или равна дате начала.");
 
+            if (totalSeats <= 0)
+                throw new ArgumentException("Количество мест должно быть больше 0.");
+
+            Title = title;
+            Description = description;
+            StartAt = startAt;
+            EndAt = endAt;
+            TotalSeats = totalSeats;
         }
 
 
