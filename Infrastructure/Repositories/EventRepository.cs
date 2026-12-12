@@ -34,13 +34,21 @@ namespace project.Repositories
 
                 }
 
+
+
+
+
+
                 //ошибка при оптимистичной конкуренции
                 catch (DbUpdateConcurrencyException ex) 
                 {
                     retryCount++;
+
                     var entry = ex.Entries.FirstOrDefault(e => e.Entity is Event);
                     if (entry is null)
                         throw;
+
+
                     var entity = (Event)entry.Entity;
                     //актуальные значения из БД
                     var databaseValues = await entry.GetDatabaseValuesAsync(ct);
@@ -50,12 +58,15 @@ namespace project.Repositories
                     }
 
 
-                    //изменение конкурентного токена при удалении и при обновлении
+
+                    //при изменении конкурентного токена при удалении и при обновлении
+                    //при удалении
                     if (entry.State == EntityState.Deleted) 
                     {
                         entry.OriginalValues.SetValues(databaseValues);
                         continue;
                     }
+                    //при обновлении
                     if (entry.State == EntityState.Modified)
                     {
                         int currentDbAvailableSeats = (int)databaseValues[nameof(Event.AvailableSeats)]!;
@@ -76,6 +87,12 @@ namespace project.Repositories
                     }
 
                 }
+
+
+
+
+
+
 
                 //ошибка БД
                 catch (DbUpdateException ex)

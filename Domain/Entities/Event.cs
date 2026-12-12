@@ -56,32 +56,22 @@ namespace project.Models
         /// <param name="eventDto"></param>
         /// <returns></returns>
         /// <exception cref="ValidationException"></exception>
-        public static Event Create(EventDto eventDto)
+        public static Event Create(string Title, string? Description, DateTime StartAt, DateTime EndAt, int TotalSeats)
         {
-            if (!eventDto.TotalSeats.HasValue)
+            if (TotalSeats <= 0)
             {
-                throw new ValidationException("Validation error: TotalSeats has null value");
-            }
-            else if (eventDto.TotalSeats!.Value <= 0) 
-            {
-               
-                throw new ValidationException("Validation error: a value for Total Seats must be positive");
+                throw new ValidationException("Validation error: TotalSeats must be a positive value");
             }
 
             return new Event
             {
                 Id = Guid.NewGuid(),
-                Title = eventDto.Title!,//обязательное поле в модели EventDto
-                Description = eventDto.Description,
-
-                //StartAt and EvndAt после валидации модели EventDto -- всегда не null
-                StartAt = eventDto.StartAt!.Value,
-                EndAt = eventDto.EndAt!.Value,
-
-                // поле TotalSeats (int? -- обязательное для создания в модели EventDto
-                TotalSeats = eventDto.TotalSeats!.Value,
-                // при создании равно TotalSeats
-                AvailableSeats = eventDto.TotalSeats!.Value
+                Title = Title,
+                Description = Description,
+                StartAt = StartAt,
+                EndAt = EndAt,
+                TotalSeats = TotalSeats,
+                AvailableSeats = TotalSeats
             };
         }
 
