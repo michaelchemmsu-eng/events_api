@@ -73,7 +73,7 @@ namespace Infrastructure.Repositories
         public async Task<List<BookingResponse>> GetAllBookingsFilteredAsync(Specification<Booking> specification, CancellationToken ct = default)
         {
             var query = _context.Bookings.AsQueryable();
-            query = SpecificationEvaluator.GetQuery(query, specification);
+            query = Infrastructure.SpecificationEvaluator.SpecificationEvaluator.GetQuery(query, specification);
             return await query.Select(b=>b.ToBookingResponse()).ToListAsync(ct);
         }
 

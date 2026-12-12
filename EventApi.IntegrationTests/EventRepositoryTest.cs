@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.BookingDTOs;
 using Application.DTOs.EventDTOs;
 using Application.Specifications;
+using Domain.CustomExceptions;
 using Domain.Entities;
 using Infrastructure.DataAccess;
 using Infrastructure.Repositories;
@@ -1247,7 +1248,7 @@ namespace EventApi.IntegrationTests
             var eventRepositoryAct = new EventRepository(contextAct);
             var eventToDelete = await eventRepositoryAct.GetEventByIdAsync(EventObjext.Id, TestContext.Current.CancellationToken);
             eventRepositoryAct.DeleteEvent(eventToDelete!);
-            await Assert.ThrowsAsync<DbUpdateException>( () => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<EventHasLinkedBookingException>( () => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
 
             //Arrange
             using var contextArrange = CreateContext();
@@ -1279,8 +1280,8 @@ namespace EventApi.IntegrationTests
 
 
         [Fact]
-        // проверяет, что метод DeleteEvent удаляет объект несуществующего в БД события. При сохранении изменений в БД (SaveChangesAsync) выбрасывается исключение DbUpdateConcurrencyException, так как объект не существует в БД.
-        public async Task DeleteEvent_DeletesNonExistentEventId_DbUpdateConcurrencyExceptionWhenSaveChagesAsyncInvoced()
+        // проверяет, что метод DeleteEvent удаляет объект несуществующего в БД события. При сохранении изменений в БД (SaveChangesAsync) выбрасывается исключение KeyNotFoundException, так как объект не существует в БД.
+        public async Task DeleteEvent_DeletesNonExistentEventId_KeyNotFoundExceptionWhenSaveChangesAsyncInvoked()
         {
             //arrange
             await ResetDatabaseAsync();
@@ -1298,7 +1299,7 @@ namespace EventApi.IntegrationTests
             using var contextAct = CreateContext();
             var eventRepositoryAct = new EventRepository(context);
             eventRepositoryAct.DeleteEvent(EventObjext);
-            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
         }
 
 
