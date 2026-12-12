@@ -1,4 +1,5 @@
 
+using Application;
 using Application.Services;
 using Infrastructure.DataAccess;
 using Infrastructure.DIRegistration;
@@ -54,14 +55,14 @@ namespace project
                 };
             });
 
-            //builder.Services.AddScoped<IEventRepository, EventRepository>();
-            //builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+
             // регистрация контекста
             string connectionString = builder.Configuration.GetConnectionString("Default");
-            builder.Services.RepositoryRegister(connectionString);
+            builder.Services.AddInfrastructureServices(connectionString);
 
-            builder.Services.AddScoped<IEventService, EventService>();
-            builder.Services.AddScoped<IBookingService, BookingService>();
+
+            builder.Services.AddApplicationServices();
+
 
 
        
@@ -69,7 +70,6 @@ namespace project
             builder.Services.AddHostedService<BookingBackgroundService>();
 
        
-            //builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 
             builder.Services.AddProblemDetails(); 

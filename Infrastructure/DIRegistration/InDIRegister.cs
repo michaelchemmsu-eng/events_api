@@ -12,7 +12,7 @@ namespace Infrastructure.DIRegistration
         //метод расширения для регистрации репозиториев в контейнере зависимостей
         //нужен IServiceCollection
         //нужно так же регистрировать AppDbContext в этом слое
-        public static IServiceCollection RepositoryRegister(this IServiceCollection services, string connectionString) 
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString) 
         {
             
             services.AddScoped<IEventRepository, EventRepository>();
