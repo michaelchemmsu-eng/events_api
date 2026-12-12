@@ -1,4 +1,6 @@
-﻿namespace project.Models
+﻿using Domain.Entities;
+
+namespace Application.DTOs.BookingDTOs
 {
 
     //при обновлении бронирования в IBookingRepository в хранилище передать этот тип

@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using project.Services;
+﻿using Application.Services;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Controllers

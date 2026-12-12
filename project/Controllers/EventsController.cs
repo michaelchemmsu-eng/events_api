@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using project.CustomExceptions;
-using project.Models;
-using project.Services;
+﻿using Application.DTOs.BookingDTOs;
+using Application.DTOs.EventDTOs;
+using Application.Services;
+using Domain.CustomExceptions;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Controllers

@@ -1,6 +1,5 @@
 ﻿using Domain.CustomExceptions;
 using Microsoft.AspNetCore.Mvc;
-using project.CustomExceptions;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Middlewares

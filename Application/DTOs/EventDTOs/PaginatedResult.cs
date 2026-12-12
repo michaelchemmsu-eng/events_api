@@ -1,6 +1,4 @@
-﻿
-
-namespace project.Models
+﻿namespace Application.DTOs.EventDTOs
 {
     public class PaginatedResult
     {

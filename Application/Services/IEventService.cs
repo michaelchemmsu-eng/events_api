@@ -1,5 +1,6 @@
-﻿using project.Models;
-namespace project.Services
+﻿using Application.DTOs.EventDTOs;
+
+namespace Application.Services
 {
     public interface IEventService
     {

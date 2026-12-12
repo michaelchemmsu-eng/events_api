@@ -1,4 +1,4 @@
-﻿namespace project.Models
+﻿namespace Domain.Entities
 {
     /// <summary>
     /// класс модели Booking

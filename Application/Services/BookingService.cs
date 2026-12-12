@@ -1,9 +1,11 @@
-﻿using Microsoft.Extensions.Logging;
-using project.CustomExceptions;
-using project.Models;
-using project.Repositories;
-using project.Services.Specifications;
-namespace project.Services
+﻿using Application.DTOs.BookingDTOs;
+using Application.EntityMappings;
+using Application.Repositories;
+using Domain.CustomExceptions;
+using Domain.Entities;
+using Microsoft.Extensions.Logging;
+using Application.Specifications;
+namespace Application.Services
 {
 
     public class BookingService: IBookingService

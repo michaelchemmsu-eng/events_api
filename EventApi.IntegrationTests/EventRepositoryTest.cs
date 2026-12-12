@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+﻿using Application.DTOs.BookingDTOs;
+using Application.DTOs.EventDTOs;
+using Application.Specifications;
+using Domain.Entities;
+using Infrastructure.DataAccess;
+using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-using project.DataAccess;
-using project.Models;
-using project.Repositories;
-
-using project.Services.Specifications;
 
 namespace EventApi.IntegrationTests
 {

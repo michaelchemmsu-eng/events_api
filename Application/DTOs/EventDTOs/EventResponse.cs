@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace project.Models
+namespace Application.DTOs.EventDTOs
 {
     /// <summary>
     /// 

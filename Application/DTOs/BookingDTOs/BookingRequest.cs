@@ -1,6 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace project.Models
+﻿
+namespace Application.DTOs.BookingDTOs
 {
     /// <summary>
     /// класс модели Booking

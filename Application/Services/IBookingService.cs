@@ -1,7 +1,7 @@
-﻿using project.Models;
-using project.CustomExceptions;
+﻿using Domain.CustomExceptions;
+using Application.DTOs.BookingDTOs;
 
-namespace project.Services
+namespace Application.Services
 {
     public interface IBookingService
     {

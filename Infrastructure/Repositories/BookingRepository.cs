@@ -1,8 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using project.DataAccess;
-using project.Models;
-using project.Services.EventSpecificator;
-namespace project.Repositories
+﻿using Application.DTOs.BookingDTOs;
+using Application.EntityMappings;
+using Application.Repositories;
+using Domain.Entities;
+using Infrastructure.DataAccess;
+using Infrastructure.SpecificationEvaluator;
+using Microsoft.EntityFrameworkCore;
+namespace Infrastructure.Repositories
 {
     public class BookingRepository: IBookingRepository
     {

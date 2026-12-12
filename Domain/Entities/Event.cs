@@ -1,7 +1,7 @@
-﻿using project.CustomExceptions;
+﻿using Domain.CustomExceptions;
 using System.ComponentModel.DataAnnotations;
 
-namespace project.Models
+namespace Domain.Entities
 {
     /// <summary>
     /// базовый класс модели

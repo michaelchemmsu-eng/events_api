@@ -1,7 +1,6 @@
-﻿using project.Services.EventSpecificator;
-using project.Models;
+﻿using Domain.Entities;
 
-namespace project.Services.Specifications
+namespace Application.Specifications
 {
     /// <summary>
     /// Спецификация фильтрации: по заголовку, если задан

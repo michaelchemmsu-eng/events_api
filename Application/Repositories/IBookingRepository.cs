@@ -1,6 +1,6 @@
-﻿using project.Models;
-using project.Services.EventSpecificator;
-namespace project.Repositories
+﻿using Application.DTOs.BookingDTOs;
+using Domain.Entities;
+namespace Application.Repositories
 {
     public interface IBookingRepository
     {

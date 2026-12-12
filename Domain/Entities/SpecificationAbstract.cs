@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-namespace project.Services.EventSpecificator
+namespace Domain.Entities
 {
     /// <summary>
     /// абстрактный тип спецификации. Все кастомные спецификации наследуются от этого типа

@@ -1,6 +1,7 @@
 ﻿using project.Models;
 using Microsoft.EntityFrameworkCore;
-namespace project.Services.EventSpecificator
+using Domain.Entities;
+namespace Infrastructure.SpecificationEvaluator
 {
     /// <summary>
     /// Этот вспомогательный класс берет IQueryable от базы данных и навешивает на него правила из спецификации:

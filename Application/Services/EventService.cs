@@ -1,9 +1,11 @@
-﻿using project.Models;
-using project.Repositories;
-using project.Services.Specifications;
-using project.CustomExceptions;
+﻿using Application.Specifications;
+using Domain.CustomExceptions;
+using Domain.Entities;
+using Application.EntityMappings;
+using Application.Repositories;
+using Application.DTOs.EventDTOs;
 
-namespace project.Services
+namespace Application.Services
 {
     /// <summary>
     /// Класс сервиса событий

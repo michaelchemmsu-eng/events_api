@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using project.Models;
 
-namespace project.DataAccess.Configurations
+namespace Infrastructure.DataAccess.Configurations
 {
     /// <summary>
     /// Конфигурация сущности Event. Описание mapping

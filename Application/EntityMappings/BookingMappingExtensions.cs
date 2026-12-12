@@ -1,4 +1,7 @@
-﻿namespace project.Models
+﻿using Application.DTOs.BookingDTOs;
+using Domain.Entities;
+
+namespace Application.EntityMappings
 {
     public static class BookingMappingExtensions
     {

@@ -1,4 +1,6 @@
-﻿namespace project.Models
+﻿using Domain.Entities;
+
+namespace Application.DTOs.BookingDTOs
 {
     /// <summary>
     /// класс модели Booking

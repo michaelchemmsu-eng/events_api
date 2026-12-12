@@ -1,5 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using project.Repositories;
+﻿using Application.Repositories;
+using Application.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace project.Services
 {

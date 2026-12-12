@@ -1,7 +1,6 @@
-﻿using project.Models;
-using project.Services.EventSpecificator;
+﻿using Domain.Entities;
 
-namespace project.Services.Specifications
+namespace Application.Specifications
 {
     public class BookingSearchSpecification : Specification<Booking>
     {

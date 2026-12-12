@@ -1,10 +1,11 @@
 ﻿using Microsoft.Extensions.Logging;
 using Moq;
-using project.CustomExceptions;
-using project.Models;
-using project.Services;
-using System.ComponentModel.DataAnnotations;
-using project.Repositories;
+using Domain.CustomExceptions;
+using Domain.Entities;
+using Application.Repositories;
+using Application.DTOs.BookingDTOs;
+using Application.Services;
+using Application.DTOs.EventDTOs;
 namespace BookingService.Test
 {
   
@@ -23,7 +24,7 @@ namespace BookingService.Test
 
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(new Mock<ILogger<project.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
+            var bookingService = new Application.Services.BookingService(new Mock<ILogger<Application.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
 
 
             //Arrange
@@ -83,7 +84,7 @@ namespace BookingService.Test
 
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(new Mock<ILogger<project.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
+            var bookingService = new Application.Services.BookingService(new Mock<ILogger<Application.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
 
 
             var eventDto = new EventDto
@@ -149,7 +150,7 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(new Mock<ILogger<project.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
+            var bookingService = new Application.Services.BookingService(new Mock<ILogger<Application.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
 
             //var createdBooking = bookingService.CreateBookingAsync(eventId).Result;
             var createdBooking = Booking.Create(Guid.NewGuid());
@@ -176,8 +177,8 @@ namespace BookingService.Test
             var eventRepositoryMock = new Mock<IEventRepository>();
             var bookingRepositoryMock = new Mock<IBookingRepository>();
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -219,8 +220,8 @@ namespace BookingService.Test
             var eventRepositoryMock = new Mock<IEventRepository>();
             var bookingRepositoryMock = new Mock<IBookingRepository>();
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-               new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+               new Mock<ILogger<Application.Services.BookingService>>().Object,
                eventService,
                bookingRepositoryMock.Object);
             eventRepositoryMock.Setup(r => r.GetEventByIdAsync(eventId, It.IsAny<CancellationToken>())).ReturnsAsync(()=>null);
@@ -251,8 +252,8 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -305,8 +306,8 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -341,8 +342,8 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -401,8 +402,8 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -464,8 +465,8 @@ namespace BookingService.Test
             var bookingRepositoryMock = new Mock<IBookingRepository>();
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -540,8 +541,8 @@ namespace BookingService.Test
                 .ReturnsAsync(booking);
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -583,8 +584,8 @@ namespace BookingService.Test
                 .ReturnsAsync(booking);
 
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
 
@@ -622,8 +623,8 @@ namespace BookingService.Test
                 .Setup(b => b.GetBookingByIdAsync(booking.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(booking);
             var eventService = new EventService(eventRepositoryMock.Object);
-            var bookingService = new project.Services.BookingService(
-                new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingService = new Application.Services.BookingService(
+                new Mock<ILogger<Application.Services.BookingService>>().Object,
                 eventService,
                 bookingRepositoryMock.Object);
             // Act 

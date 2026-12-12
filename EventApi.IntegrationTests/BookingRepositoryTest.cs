@@ -1,10 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using project.DataAccess;
-using project.Models;
-using project.Repositories;
-using project.Services.Specifications;
-using Testcontainers.PostgreSql;
+﻿using Application.DTOs.BookingDTOs;
+using Application.DTOs.EventDTOs;
+using Application.EntityMappings;
+using Application.Specifications;
+using Domain.Entities;
+using Infrastructure.DataAccess;
+using Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace EventApi.IntegrationTests
 {

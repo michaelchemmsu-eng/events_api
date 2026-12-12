@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Runtime.InteropServices;
 
-namespace project.Models
+namespace Application.DTOs.EventDTOs
 {
     /// <summary>
     /// базовый класс модели EventDto

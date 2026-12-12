@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using project.Models;
-namespace project.DataAccess
+﻿using Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+namespace Infrastructure.DataAccess
 {
     public class AppDbContext: DbContext
     {

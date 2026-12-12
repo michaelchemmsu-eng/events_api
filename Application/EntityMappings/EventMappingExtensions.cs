@@ -1,4 +1,7 @@
-﻿namespace project.Models
+﻿using Application.DTOs.EventDTOs;
+using Domain.Entities;
+
+namespace Application.EntityMappings
 {
     public static class EventMappingExtensions
     {

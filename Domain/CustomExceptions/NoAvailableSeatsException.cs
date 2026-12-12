@@ -1,4 +1,4 @@
-﻿namespace project.CustomExceptions
+﻿namespace Domain.CustomExceptions
 {
     /// <summary>
     /// тип ошибки "нет доступных мест для бронирования"

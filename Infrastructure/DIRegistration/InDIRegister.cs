@@ -1,7 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using project.Repositories;
-using project.DataAccess;
 using Microsoft.EntityFrameworkCore;
+using Application.Repositories;
+using Infrastructure.DataAccess;
+using Infrastructure.Repositories;
 
 
 namespace Infrastructure.DIRegistration

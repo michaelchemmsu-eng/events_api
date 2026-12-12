@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Infrastructure.DataAccess;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using project.DataAccess;
 
 using Testcontainers.PostgreSql;
 

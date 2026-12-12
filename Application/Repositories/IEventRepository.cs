@@ -1,6 +1,6 @@
-﻿using project.Models;
-using project.Services.EventSpecificator;
-namespace project.Repositories
+﻿using Domain.Entities;
+
+namespace Application.Repositories
 {
     /// <summary>
     /// интерфейс репозитория объектов событий
