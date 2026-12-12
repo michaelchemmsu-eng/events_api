@@ -38,7 +38,7 @@ namespace BookingService.Test
                 TotalSeats = 15
 
             };
-            var eventExisting = Event.Create(eventDto);
+            var eventExisting = Event.Create(eventDto.Title!, eventDto.Description, eventDto.StartAt!.Value, eventDto.EndAt!.Value, eventDto.TotalSeats!.Value);
 
 
             //получаем Id созданного события
@@ -95,7 +95,7 @@ namespace BookingService.Test
                 TotalSeats = 15
 
             };
-            var eventExisting = Event.Create(eventDto);
+            var eventExisting = Event.Create(eventDto.Title!, eventDto.Description, eventDto.StartAt!.Value, eventDto.EndAt!.Value, eventDto.TotalSeats!.Value);
 
 
             //получаем Id созданного события
@@ -152,7 +152,7 @@ namespace BookingService.Test
             var bookingService = new project.Services.BookingService(new Mock<ILogger<project.Services.BookingService>>().Object, eventService, bookingRepositoryMock.Object);
 
             //var createdBooking = bookingService.CreateBookingAsync(eventId).Result;
-            var createdBooking = Booking.Create(new BookingRequest { EventId = Guid.NewGuid() });
+            var createdBooking = Booking.Create(Guid.NewGuid());
 
             bookingRepositoryMock.Setup(b => b.GetBookingByIdAsync(createdBooking.Id, It.IsAny<CancellationToken>())).ReturnsAsync(createdBooking);
 
@@ -182,7 +182,7 @@ namespace BookingService.Test
                 bookingRepositoryMock.Object);
 
             // Создаем бронь (изначально у неё статус Pending!)
-            var booking = Booking.Create(new BookingRequest { EventId = Guid.NewGuid() });
+            var booking = Booking.Create(Guid.NewGuid());
 
             // Настраиваем мок: когда сервис попросит эту бронь из репозитория — отдаем наш объект booking
             bookingRepositoryMock
@@ -256,14 +256,13 @@ namespace BookingService.Test
                 eventService,
                 bookingRepositoryMock.Object);
 
-            var existingEvent = Event.Create(new EventDto
-            {
-                Title = "Test Event",
-                Description = "Test Description",
-                StartAt = DateTime.UtcNow.AddDays(1),
-                EndAt = DateTime.UtcNow.AddDays(3),
-                TotalSeats = 15
-            });
+            var existingEvent = Event.Create(
+                Title: "Test Event",
+                Description: "Test Description",
+                StartAt: DateTime.UtcNow.AddDays(1),
+                EndAt: DateTime.UtcNow.AddDays(3),
+                TotalSeats: 15
+            );
 
             // Настраиваем последовательность ответов мока для одного и того же Id:
             eventRepositoryMock
@@ -351,14 +350,13 @@ namespace BookingService.Test
 
             var eventCreated = Event.Create
                (
-                   new EventDto
-                   {
-                       Title = "Test Event 1",
-                       Description = "Test Description 1",
-                       StartAt = DateTime.UtcNow.AddDays(1),
-                       EndAt = DateTime.UtcNow.AddDays(3),
-                       TotalSeats = 2
-                   }
+                  
+                       Title : "Test Event 1",
+                       Description : "Test Description 1",
+                       StartAt : DateTime.UtcNow.AddDays(1),
+                       EndAt : DateTime.UtcNow.AddDays(3),
+                       TotalSeats : 2
+                   
                );
 
             //eventRepository.GetEventByIdAsync
@@ -411,14 +409,13 @@ namespace BookingService.Test
 
             var eventResponse = Event.Create
               (
-                  new EventDto
-                  {
-                      Title = "Test Event 1",
-                      Description = "Test Description 1",
-                      StartAt = DateTime.UtcNow.AddDays(1),
-                      EndAt = DateTime.UtcNow.AddDays(3),
-                      TotalSeats = 1
-                  }
+                  
+                      Title : "Test Event 1",
+                      Description : "Test Description 1",
+                      StartAt : DateTime.UtcNow.AddDays(1),
+                      EndAt : DateTime.UtcNow.AddDays(3),
+                      TotalSeats : 1
+                  
               );
            eventResponse.AvailableSeats = 0;
            var eventResponseId = eventResponse.Id;
@@ -476,14 +473,13 @@ namespace BookingService.Test
 
             var eventResponse = Event.Create
               (
-                  new EventDto
-                  {
-                      Title = "Test Event 1",
-                      Description = "Test Description 1",
-                      StartAt = DateTime.UtcNow.AddDays(1),
-                      EndAt = DateTime.UtcNow.AddDays(3),
-                      TotalSeats = Nseats
-                  }
+                
+                      Title : "Test Event 1",
+                      Description : "Test Description 1",
+                      StartAt : DateTime.UtcNow.AddDays(1),
+                      EndAt : DateTime.UtcNow.AddDays(3),
+                      TotalSeats : Nseats
+                  
               );
             var eventResponseId = eventResponse.Id;
        
@@ -534,7 +530,7 @@ namespace BookingService.Test
         public async Task ConfirmBooking_ChangedBookingStatus() 
         {
             // Arrange создаем саму сущность Booking напрямую
-            var booking = Booking.Create(new BookingRequest { EventId = Guid.NewGuid() });
+            var booking = Booking.Create(Guid.NewGuid());
 
             var eventRepositoryMock = new Mock<IEventRepository>();
             var bookingRepositoryMock = new Mock<IBookingRepository>();
@@ -577,7 +573,7 @@ namespace BookingService.Test
         public async Task RejectBooking_ChangedBookingStatus()
         {
             // Arrange создаем саму сущность Booking напрямую
-            var booking = Booking.Create(new BookingRequest { EventId = Guid.NewGuid() });
+            var booking = Booking.Create(Guid.NewGuid());
 
             var eventRepositoryMock = new Mock<IEventRepository>();
             var bookingRepositoryMock = new Mock<IBookingRepository>();
@@ -619,7 +615,7 @@ namespace BookingService.Test
     public async Task RejectAndReleaseSeats_RestoreSeats() 
     {
             // Arrange создаем саму сущность Booking напрямую
-            var booking = Booking.Create(new BookingRequest { EventId = Guid.NewGuid() });
+            var booking = Booking.Create(Guid.NewGuid());
             var eventRepositoryMock = new Mock<IEventRepository>();
             var bookingRepositoryMock = new Mock<IBookingRepository>();
             bookingRepositoryMock
@@ -633,13 +629,13 @@ namespace BookingService.Test
             // Act 
             booking.Reject();
             // ReleaseSeats() на событии
-            var eventObj = Event.Create(new EventDto 
-            { 
-                Title = "Test Event", 
-                Description = "Test Description", 
-                StartAt = DateTime.UtcNow.AddDays(1),
-                EndAt = DateTime.UtcNow.AddDays(3), 
-                TotalSeats = 10 }
+            var eventObj = Event.Create(
+           
+                Title : "Test Event", 
+                Description : "Test Description", 
+                StartAt : DateTime.UtcNow.AddDays(1),
+                EndAt : DateTime.UtcNow.AddDays(3), 
+                TotalSeats : 10 
             );
             int expectedAvailableSeats = eventObj.AvailableSeats+1;
             eventObj.ReleaseSeats();

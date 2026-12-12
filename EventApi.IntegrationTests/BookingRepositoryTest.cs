@@ -86,9 +86,9 @@ namespace EventApi.IntegrationTests
                 EndAt = referenceDate.AddHours(-1),
                 TotalSeats = 80
             };
-            var event1 = Event.Create(eventDto1);
-            var event2 = Event.Create(eventDto2);
-            var event3 = Event.Create(eventDto3);
+            var event1 = Event.Create(eventDto1.Title!, eventDto1.Description, eventDto1.StartAt!.Value, eventDto1.EndAt!.Value, eventDto1.TotalSeats!.Value);
+            var event2 = Event.Create(eventDto2.Title!, eventDto2.Description, eventDto2.StartAt!.Value, eventDto2.EndAt!.Value, eventDto2.TotalSeats!.Value);
+            var event3 = Event.Create(eventDto3.Title!, eventDto3.Description, eventDto3.StartAt!.Value, eventDto3.EndAt!.Value, eventDto3.TotalSeats!.Value);
 
 
             var eventDto4 = new EventDto
@@ -115,9 +115,9 @@ namespace EventApi.IntegrationTests
                 EndAt = referenceDate.AddHours(-1),
                 TotalSeats = 80
             };
-            var event4 = Event.Create(eventDto4);
-            var event5 = Event.Create(eventDto5);
-            var event6 = Event.Create(eventDto6);
+            var event4 = Event.Create(eventDto4.Title!, eventDto4.Description, eventDto4.StartAt!.Value, eventDto4.EndAt!.Value, eventDto4.TotalSeats!.Value);
+            var event5 = Event.Create(eventDto5.Title!, eventDto5.Description, eventDto5.StartAt!.Value, eventDto5.EndAt!.Value, eventDto5.TotalSeats!.Value);
+            var event6 = Event.Create(eventDto6.Title!, eventDto6.Description, eventDto6.StartAt!.Value, eventDto6.EndAt!.Value, eventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(event1);
             await eventRepository.AddEventAsync(event2);
@@ -132,24 +132,24 @@ namespace EventApi.IntegrationTests
 
 
 
-            var booking1 = Booking.Create(new BookingRequest { EventId = event1.Id });
-            var booking2 = Booking.Create(new BookingRequest { EventId = event1.Id });
-            var booking3 = Booking.Create(new BookingRequest { EventId = event1.Id });
-            var booking4 = Booking.Create(new BookingRequest { EventId = event2.Id });
-            var booking5 = Booking.Create(new BookingRequest { EventId = event2.Id });
-            var booking6 = Booking.Create(new BookingRequest { EventId = event2.Id });
-            var booking7 = Booking.Create(new BookingRequest { EventId = event3.Id });
-            var booking8 = Booking.Create(new BookingRequest { EventId = event3.Id });
-            var booking9 = Booking.Create(new BookingRequest { EventId = event3.Id });
-            var booking10 = Booking.Create(new BookingRequest { EventId = event4.Id });
-            var booking11 = Booking.Create(new BookingRequest { EventId = event4.Id });
-            var booking12 = Booking.Create(new BookingRequest { EventId = event4.Id });
-            var booking13 = Booking.Create(new BookingRequest { EventId = event5.Id });
-            var booking14 = Booking.Create(new BookingRequest { EventId = event5.Id });
-            var booking15 = Booking.Create(new BookingRequest { EventId = event5.Id });
-            var booking16 = Booking.Create(new BookingRequest { EventId = event6.Id });
-            var booking17 = Booking.Create(new BookingRequest { EventId = event6.Id });
-            var booking18 = Booking.Create(new BookingRequest { EventId = event6.Id });
+            var booking1 = Booking.Create(event1.Id);
+            var booking2 = Booking.Create(event1.Id);
+            var booking3 = Booking.Create(event1.Id);
+            var booking4 = Booking.Create(event2.Id);
+            var booking5 = Booking.Create(event2.Id);
+            var booking6 = Booking.Create(event2.Id);
+            var booking7 = Booking.Create(event3.Id);
+            var booking8 = Booking.Create(event3.Id);
+            var booking9 = Booking.Create(event3.Id);
+            var booking10 = Booking.Create(event4.Id);
+            var booking11 = Booking.Create(event4.Id);
+            var booking12 = Booking.Create(event4.Id);
+            var booking13 = Booking.Create(event5.Id);
+            var booking14 = Booking.Create(event5.Id);
+            var booking15 = Booking.Create(event5.Id);
+            var booking16 = Booking.Create(event6.Id);
+            var booking17 = Booking.Create(event6.Id);
+            var booking18 = Booking.Create(event6.Id);
 
             var ListOfBookings = new List<Booking> {
                 booking1, booking2,booking3,
@@ -311,7 +311,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -319,7 +319,7 @@ namespace EventApi.IntegrationTests
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             await context.Bookings.AddAsync(bookingObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -379,7 +379,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -387,7 +387,7 @@ namespace EventApi.IntegrationTests
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             //Act
       
             var bookingRepository = new BookingRepository(context);
@@ -427,14 +427,14 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             await context.Bookings.AddAsync(bookingObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -465,12 +465,12 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
 
             //act
             using var contextAct = CreateContext();
@@ -497,14 +497,14 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             await context.Bookings.AddAsync(bookingObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -542,13 +542,13 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
 
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
 
             //act
             using var context = CreateContext();
@@ -574,14 +574,14 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             await context.Bookings.AddAsync(bookingObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -617,12 +617,12 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             var bookingRequest = new BookingRequest
             {
                 EventId = EventObject.Id
             };
-            var bookingObject = Booking.Create(bookingRequest);
+            var bookingObject = Booking.Create(bookingRequest.EventId);
             //act
             using var context = CreateContext();
             var bookingRepository = new BookingRepository(context);
@@ -647,7 +647,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
 
 
             var eventRepository = new EventRepository(context);
@@ -663,8 +663,8 @@ namespace EventApi.IntegrationTests
             {
                 EventId = EventObjext.Id
             };
-            var BookingObject1 = Booking.Create(bookingRequest1);
-            var BookingObject2 = Booking.Create(bookingRequest2);
+            var BookingObject1 = Booking.Create(bookingRequest1.EventId);
+            var BookingObject2 = Booking.Create(bookingRequest2.EventId);
 
             var ListOfBookingsExpected = new List<Booking>();
             ListOfBookingsExpected.Add(BookingObject1);
@@ -713,7 +713,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
 
 
             var eventRepository = new EventRepository(context);
@@ -729,8 +729,8 @@ namespace EventApi.IntegrationTests
             {
                 EventId = EventObjext.Id
             };
-            var BookingObject1 = Booking.Create(bookingRequest1);
-            var BookingObject2 = Booking.Create(bookingRequest2);
+            var BookingObject1 = Booking.Create(bookingRequest1.EventId);
+            var BookingObject2 = Booking.Create(bookingRequest2.EventId);
 
             var ListOfPendingBookingIdsExpected = new List<Guid>();
             ListOfPendingBookingIdsExpected.Add(BookingObject1.Id);

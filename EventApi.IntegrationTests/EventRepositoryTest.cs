@@ -58,7 +58,7 @@ namespace EventApi.IntegrationTests
                 EndAt = CurrentTime.AddHours(3),
                 TotalSeats = 50
             };
-            var event1 = Event.Create(EventDto1);
+            var event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
 
             //act
             using var contextAct = CreateContext();
@@ -108,7 +108,7 @@ namespace EventApi.IntegrationTests
                 EndAt = CurrentTime.AddHours(3),
                 TotalSeats = 50
             };
-            var event1 = Event.Create(EventDto1);
+            var event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
 
             await eventRepositoryArrange.AddEventAsync(event1, TestContext.Current.CancellationToken);
             await eventRepositoryArrange.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -225,12 +225,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
             //порядок ожидается такой : Event1->Event2->Event4->Event5->(Event3|Event6) последние два ивента по Id
             //для проверки порядка нам нужны поля StartAt и Id
             var expectedList = new List<Event> { Event1, Event2, Event4, Event5};
@@ -353,12 +353,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
 
             var ListOFEvents = new List<Event> { Event1, Event2, Event3, Event4, Event5, Event6 };
@@ -486,12 +486,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -597,12 +597,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -703,12 +703,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -806,12 +806,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -907,12 +907,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -1007,12 +1007,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -1106,12 +1106,12 @@ namespace EventApi.IntegrationTests
                 TotalSeats = 50
             };
 
-            var Event1 = Event.Create(EventDto1);
-            var Event2 = Event.Create(EventDto2);
-            var Event3 = Event.Create(EventDto3);
-            var Event4 = Event.Create(EventDto4);
-            var Event5 = Event.Create(EventDto5);
-            var Event6 = Event.Create(EventDto6);
+            var Event1 = Event.Create(EventDto1.Title!, EventDto1.Description, EventDto1.StartAt!.Value, EventDto1.EndAt!.Value, EventDto1.TotalSeats!.Value);
+            var Event2 = Event.Create(EventDto2.Title!, EventDto2.Description, EventDto2.StartAt!.Value, EventDto2.EndAt!.Value, EventDto2.TotalSeats!.Value);
+            var Event3 = Event.Create(EventDto3.Title!, EventDto3.Description, EventDto3.StartAt!.Value, EventDto3.EndAt!.Value, EventDto3.TotalSeats!.Value);
+            var Event4 = Event.Create(EventDto4.Title!, EventDto4.Description, EventDto4.StartAt!.Value, EventDto4.EndAt!.Value, EventDto4.TotalSeats!.Value);
+            var Event5 = Event.Create(EventDto5.Title!, EventDto5.Description, EventDto5.StartAt!.Value, EventDto5.EndAt!.Value, EventDto5.TotalSeats!.Value);
+            var Event6 = Event.Create(EventDto6.Title!, EventDto6.Description, EventDto6.StartAt!.Value, EventDto6.EndAt!.Value, EventDto6.TotalSeats!.Value);
 
             await eventRepository.AddEventAsync(Event1, TestContext.Current.CancellationToken);
             await eventRepository.AddEventAsync(Event2, TestContext.Current.CancellationToken);
@@ -1191,7 +1191,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value  );
             var eventRepository = new EventRepository(context);
             await eventRepository.AddEventAsync(EventObjext, TestContext.Current.CancellationToken);
             await eventRepository.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -1221,7 +1221,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value  );
 
 
             var eventRepository = new EventRepository(context);
@@ -1237,8 +1237,8 @@ namespace EventApi.IntegrationTests
             {
                 EventId = EventObjext.Id
             };
-            var BookingObject1 = Booking.Create(bookingRequest1);
-            var BookingObject2 = Booking.Create(bookingRequest2);
+            var BookingObject1 = Booking.Create(bookingRequest1.EventId);
+            var BookingObject2 = Booking.Create(bookingRequest2.EventId);
             await context.Bookings.AddRangeAsync(BookingObject1,BookingObject2);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -1293,7 +1293,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             //Act and Assert
             using var contextAct = CreateContext();
             var eventRepositoryAct = new EventRepository(context);
@@ -1318,7 +1318,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             var eventRepository = new EventRepository(context);
             await eventRepository.AddEventAsync(EventObjext, TestContext.Current.CancellationToken);
             await eventRepository.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -1344,7 +1344,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObjext, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -1375,7 +1375,7 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = 100
             };
-            var EventObjext = Event.Create(EventDtoObject);
+            var EventObjext = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObjext, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
             //Act
@@ -1443,9 +1443,9 @@ namespace EventApi.IntegrationTests
                 EndAt = DateTime.UtcNow.AddDays(-3).AddHours(1),
                 TotalSeats = 100
             };
-            var EventObject1 = Event.Create(EventDtoObject1);
-            var EventObject2 = Event.Create(EventDtoObject2);
-            var EventObject3 = Event.Create(EventDtoObject3);
+            var EventObject1 = Event.Create(EventDtoObject1.Title!, EventDtoObject1.Description, EventDtoObject1.StartAt!.Value, EventDtoObject1.EndAt!.Value, EventDtoObject1.TotalSeats!.Value);
+            var EventObject2 = Event.Create(EventDtoObject2.Title!, EventDtoObject2.Description, EventDtoObject2.StartAt!.Value, EventDtoObject2.EndAt!.Value, EventDtoObject2.TotalSeats!.Value);
+            var EventObject3 = Event.Create(EventDtoObject3.Title!, EventDtoObject3.Description, EventDtoObject3.StartAt!.Value, EventDtoObject3.EndAt!.Value, EventDtoObject3.TotalSeats!.Value);
             List<Event> listOfEvents = new List<Event>(3);
             listOfEvents.Add(EventObject1);
             listOfEvents.Add(EventObject2);

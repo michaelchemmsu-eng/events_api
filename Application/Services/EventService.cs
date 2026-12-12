@@ -159,7 +159,12 @@ namespace project.Services
             if (TakenSeatsCount > eventDto.TotalSeats)
                 throw new NoAvailableSeatsException("Total seats cannot be less than the number of seats already taken");
 
-            eventFromDB.UpdateFromDto(eventDto);
+            eventFromDB.UpdateDetails(
+                eventDto.Title!, 
+                eventDto.Description,
+                eventDto.StartAt!.Value,
+                eventDto.EndAt!.Value, 
+                eventDto.TotalSeats!.Value);
             eventFromDB.AvailableSeats -= TakenSeatsCount;
 
 

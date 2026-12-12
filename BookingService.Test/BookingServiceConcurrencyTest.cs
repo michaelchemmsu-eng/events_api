@@ -48,7 +48,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -122,14 +122,13 @@ namespace BookingService.Test
 
             var eventCreated = Event.Create
               (
-                  new EventDto
-                  {
-                      Title = "Test Event 1",
-                      Description = "Test Description 1",
-                      StartAt = DateTime.UtcNow.AddDays(1),
-                      EndAt = DateTime.UtcNow.AddDays(3),
-                      TotalSeats = Nseats
-                  }
+                
+                      Title: "Test Event 1",
+                      Description: "Test Description 1",
+                      StartAt: DateTime.UtcNow.AddDays(1),
+                      EndAt: DateTime.UtcNow.AddDays(3),
+                      TotalSeats: Nseats
+                  
               );
             eventCreated.AvailableSeats = 0;
             await eventRepository.AddEventAsync(eventCreated, TestContext.Current.CancellationToken);
@@ -188,7 +187,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -253,7 +252,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 

@@ -118,7 +118,12 @@ namespace project.Models
         /// обновить значения свойств Event из EventDto, если они не null. Используется в методе UpdateEventAsync сервиса EventService
         /// </summary>
         /// <param name="eventDto"></param>
-        public void UpdateDetails(string title, string? description, DateTime startAt, DateTime endAt, int totalSeats)
+        public void UpdateDetails(
+            string title, 
+            string? description, 
+            DateTime startAt, 
+            DateTime endAt, 
+            int totalSeats)
         {
             if (endAt <= startAt)
                 throw new ArgumentException("Дата окончания не может быть раньше или равна дате начала.");
