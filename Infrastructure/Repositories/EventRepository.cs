@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using project.CustomExceptions;
-using project.DataAccess;
-using project.Models;
-using project.Services.EventSpecificator;
+using Infrastructure.SpecificationEvaluator;
 using Domain.CustomExceptions;
-namespace project.Repositories
+using Domain.Entities;
+using Application.Repositories;
+using Infrastructure.DataAccess;
+
+namespace Infrastructure.Repositories
 
 {
     //паттерн Repository - слой доступа к данным, который инкапсулирует логику взаимодействия с источником данных (например, базой данных) и предоставляет абстрактный интерфейс для работы с данными.
@@ -163,7 +164,7 @@ namespace project.Repositories
         public async Task<int> CountAsync(Specification<Event> specification, CancellationToken ct = default) 
         {
             var query = _context.Events.AsQueryable();
-            query = SpecificationEvaluator.GetQuery(query, specification,true);
+            query = Infrastructure.SpecificationEvaluator.SpecificationEvaluator.GetQuery(query, specification,true);
             return await query.CountAsync(ct);
         }
 
@@ -181,7 +182,7 @@ namespace project.Repositories
         public async Task<List<Event>> ListEventsFilteredPagedAsync(Specification<Event> specification, CancellationToken ct = default) 
         {
             var query = _context.Events.AsQueryable();
-            query = SpecificationEvaluator.GetQuery(query, specification);
+            query = Infrastructure.SpecificationEvaluator.SpecificationEvaluator.GetQuery(query, specification);
             return await query.ToListAsync(ct);
         }
 

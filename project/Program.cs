@@ -5,7 +5,6 @@ using Infrastructure.DIRegistration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project.Middlewares;
-using project.Repositories;
 using project.Services;
 using System.Reflection;
 
