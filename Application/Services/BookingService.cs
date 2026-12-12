@@ -91,7 +91,7 @@ namespace project.Services
             try
             {
             
-                var NewBookingObj = Booking.Create(new BookingRequest { EventId = eventId });
+                var NewBookingObj = Booking.Create(eventId);
                 await _bookingRepository.AddBookingAsync(NewBookingObj, ct);
                 await _eventService.ReserveSeatsAsync(eventId, ct);//либо успешно резервирует, либо бросает исключение
                 await _bookingRepository.SaveChangesAsync();

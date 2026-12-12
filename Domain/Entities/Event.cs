@@ -56,7 +56,12 @@ namespace project.Models
         /// <param name="eventDto"></param>
         /// <returns></returns>
         /// <exception cref="ValidationException"></exception>
-        public static Event Create(string Title, string? Description, DateTime StartAt, DateTime EndAt, int TotalSeats)
+        public static Event Create(
+            string Title, 
+            string? Description, 
+            DateTime StartAt, 
+            DateTime EndAt, 
+            int TotalSeats)
         {
             if (TotalSeats <= 0)
             {

@@ -129,7 +129,13 @@ namespace project.Services
         /// <returns></returns>
         public async Task <EventResponse> CreateEventAsync(EventDto eventDto, CancellationToken ct = default) 
         {
-            var newEvent = Event.Create(eventDto);//бросает исключение, если eventDto.TotalSeats!.Value <= 0
+            //eventDto валидирован
+            var newEvent = Event.Create(
+                eventDto.Title!, 
+                eventDto.Description, 
+                eventDto.StartAt!.Value, 
+                eventDto.EndAt!.Value,
+                eventDto.TotalSeats!.Value);//бросает исключение, если eventDto.TotalSeats!.Value <= 0
             await _eventRepository.AddEventAsync(newEvent, ct);
             await _eventRepository.SaveChangesAsync(ct);
             return newEvent.ToEventResponse();
