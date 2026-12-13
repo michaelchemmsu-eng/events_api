@@ -50,9 +50,10 @@ namespace Application.Services
 
                 throw;
             }
-            catch (KeyNotFoundException)
+            catch (NotFoundException)
             {
                 _logger.LogWarning("Бронирование {BookingId} было удалено другим процессом до подтверждения.", bookingId);
+                throw;
             }
             catch (Exception)
             {
@@ -90,29 +91,14 @@ namespace Application.Services
         public async Task<BookingResponse> CreateBookingAsync(Guid eventId, CancellationToken ct = default) 
         {
              
-            try
-            {
+            
             
                 var NewBookingObj = Booking.Create(eventId);
                 await _bookingRepository.AddBookingAsync(NewBookingObj, ct);
                 await _eventService.ReserveSeatsAsync(eventId, ct);//либо успешно резервирует, либо бросает исключение
                 await _bookingRepository.SaveChangesAsync();
                 return NewBookingObj.ToBookingResponse();
-            }
-            catch (KeyNotFoundException)
-            {
-                throw;
-            }
-            catch (NoAvailableSeatsException ex) 
-            {
-                _logger.LogInformation(ex, "Ошибка при создании бронирования для события {EventId}", eventId);
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Ошибка при создании бронирования для события {EventId}", eventId);
-                throw;
-            }
+            
 
 
         }
@@ -128,31 +114,13 @@ namespace Application.Services
         /// <returns></returns>
         public async Task<BookingResponse> GetBookingByIdAsync(Guid bookingId, CancellationToken ct = default) 
         {
-            try
-            {
+          
                 var existingBooking = await _bookingRepository.GetBookingByIdAsync(bookingId, ct);
                 if (existingBooking is not null)
                     return existingBooking!.ToBookingResponse();
                 else 
-                    throw new KeyNotFoundException($"Бронирование с идентификатором {bookingId} не найдено");
-             
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Бронирование с идентификатором {BookingId} не найдено", bookingId);
-                throw;
-            }
-            catch (OperationCanceledException)
-            {
-                _logger.LogInformation("Операция была отменена пользователем");
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Ошибка при получении бронирования с идентификатором {BookingId}", bookingId);
-                throw;
-            }
-
+                    throw new NotFoundException($"Бронирование с идентификатором {bookingId} не найдено");
+      
         }
 
 

@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.BookingDTOs;
 using Application.EntityMappings;
 using Application.Repositories;
+using Domain.CustomExceptions;
 using Domain.Entities;
 using Infrastructure.DataAccess;
 using Infrastructure.SpecificationEvaluator;
@@ -104,7 +105,7 @@ namespace Infrastructure.Repositories
                     var entity = (Booking)entry.Entity;
                     var databaseBookingPropertyValues = await entry.GetDatabaseValuesAsync(ct);
                     if (databaseBookingPropertyValues is not null)
-                        throw new KeyNotFoundException("Бронирование было удалено параллельным процессом.", ex);
+                        throw new NotFoundException("Бронирование было удалено параллельным процессом.");
                     
                 }
 

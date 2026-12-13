@@ -26,7 +26,7 @@ namespace project.Middlewares
                 var (statusCode, title) = ex switch
                 {
                     //404 Not Found для ситуаций, когда ресурс не найден;
-                    KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
+                    KeyNotFoundException or NotFoundException=> (StatusCodes.Status404NotFound, "Resource not found"),
                     OperationCanceledException => (StatusCodes.Status499ClientClosedRequest, "Operation was cancelled"),
 
                     //409 conflict

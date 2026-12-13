@@ -51,7 +51,7 @@ namespace Application.Services
             var eventExists = await _eventRepository.IsExistInRepositoryAsync(eventId, ct);
             if (!eventExists)
             {
-                throw new KeyNotFoundException($"Событие {eventId} не найдено.");
+                throw new NotFoundException($"Событие {eventId} не найдено.");
             }
             else
             {
@@ -115,7 +115,7 @@ namespace Application.Services
             var EventObj = await _eventRepository.GetEventByIdAsync(id,ct);
             if (EventObj is null)
             {
-                throw new KeyNotFoundException($"Событие с идентификатором '{id}' не найдено.");
+                throw new NotFoundException($"Событие с идентификатором '{id}' не найдено.");
             }
             return EventObj.ToEventResponse();
         }
@@ -150,13 +150,13 @@ namespace Application.Services
         /// <param name="id">ID события</param>
         /// <param name="eventDto">EventDto</param>
         /// <param name="ct">токен отмены</param>
-        /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="NotFoundException"></exception>
         public async Task UpdateEventAsync(Guid id, EventDto eventDto, CancellationToken ct = default)
         {
 
             var eventFromDB = await _eventRepository.GetEventByIdAsync(id, ct);
             if (eventFromDB is null)
-                throw new KeyNotFoundException($"Event with the key {id} is not found");
+                throw new NotFoundException($"Event with the key {id} is not found");
             int TakenSeatsCount = eventFromDB.TotalSeats - eventFromDB.AvailableSeats;
             if (TakenSeatsCount > eventDto.TotalSeats)
                 throw new NoAvailableSeatsException("Total seats cannot be less than the number of seats already taken");
@@ -182,14 +182,14 @@ namespace Application.Services
         /// </summary>
         /// <param name="id">Id события</param>
         /// <param name="ct">токен отмены</param>
-        /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="NotFoundException"></exception>
         public async Task DeleteEventAsync(Guid id, CancellationToken ct) 
         {
         
             var existingEvent = await _eventRepository.GetEventByIdAsync(id, ct);
             if (existingEvent is null)
             {
-                throw new KeyNotFoundException($"Event with the key {id} is not found");
+                throw new NotFoundException($"Event with the key {id} is not found");
             }
           
             _eventRepository.DeleteEvent(existingEvent);
