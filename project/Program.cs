@@ -18,8 +18,8 @@ namespace project
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-            builder.Services.AddControllers().AddJsonOptions(options =>
+            //public static IMvcBuilder AddJsonOptions(this IMvcBuilder builder, Action<JsonOptions> configure);
+            builder.Services.AddControllers().AddJsonOptions(options =>//JsonOptions
             {
                 // Глобально конвертирует все enum в строки вместо чисел
                 options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());

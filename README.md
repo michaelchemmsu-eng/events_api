@@ -57,7 +57,7 @@ dotnet run --project project
 - в папке Entities есть модель SpecificationAbstract. Это базовый класс для спецификаций. Спецификация - модель объекта 
   фильтрации. В спецификации указывают критерии фильтрации, поля которые нужно дополнительно включать из другой связанной таблицы
   , критерии сортировки, а также критерии пагинации -- это размер страницы и номер страницы. 
-- в папке CustomExceptions есть модель NoAvailableSeatsException - объект исключения.
+- в папке CustomExceptions есть модель NoAvailableSeatsException, NotFoundException, EventHasLinkedBookingException, ConflictException - объекты исключения.
 ## слой Application
 - слой Application отвечает за бизнес-логику и содержит ссылку на Domain.
 - в папке Services находятся классы сервисов BookingService, EventService. Методы сервисов отвечают за бизнес-логику
