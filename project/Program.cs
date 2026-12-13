@@ -18,8 +18,12 @@ namespace project
         {
             var builder = WebApplication.CreateBuilder(args);
             //настроим автоматическую валидацию входных данных в контроллерах
-            builder.Services.AddControllers().ConfigureApiBehaviorOptions(option => 
+            //public static IMvcBuilder ConfigureApiBehaviorOptions(this IMvcBuilder builder, Action<ApiBehaviorOptions> setupAction);
+            //то есть этим Action мы настраиваем ApiBehaviorOptions
+            //лядмбда хочет на вход ApiBehaviorOptions и библиотека сама создаст его и передаст в лямбду
+            builder.Services.AddControllers().ConfigureApiBehaviorOptions(option => //ApiBehaviorOptions 
             {
+                //Delegate invoked on actions annotated with ApiControllerAttribute to convert invalid ModelStateDictionary into an IActionResult
                 option.InvalidModelStateResponseFactory = context => 
                 {
                     var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
@@ -28,20 +32,12 @@ namespace project
 
                     //получим ошибки валидации
                     var errors = context.ModelState
-                    .Where(
-                        keyVal => keyVal
-                    .Value?
-                    .Errors
-                    .Count > 0)
-                        .ToDictionary(
-                            keyVal => keyVal.Key
-                        , keyVal => keyVal
-                        .Value!
-                        .Errors
-                        .Select(e => e.ErrorMessage));
+                    .Where(keyVal => keyVal.Value?.Errors.Count > 0)
+                                        .ToDictionary(keyVal => keyVal.Key
+                                                     ,keyVal => keyVal.Value!.Errors.Select(e => e.ErrorMessage));
 
                     //залоггируем ошбику валидации
-                    logger.LogError("Vallidation Error:{0}, {1}", path, actionName);
+                    logger.LogWarning("Vallidation Error:{0}, {1}", path, actionName);
 
                     var problemDetails = new ValidationProblemDetails(context.ModelState)
                     {
@@ -63,7 +59,7 @@ namespace project
 
             builder.Services.AddApplicationServices();
 
-
+            //eoпр
 
        
        

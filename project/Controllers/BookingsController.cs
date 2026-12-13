@@ -14,34 +14,14 @@ namespace project.Controllers
         /// <param name="bookingId">идентификатор бронирования</param>
         /// <returns></returns>
         [HttpGet("{bookingId}")]
-        public async Task<IActionResult> GetBookingStatusAsync(Guid bookingId) 
+        public async Task<IActionResult> GetBookingStatusAsync(Guid bookingId, CancellationToken ct = default) 
         {
-            try
-            {
-                _logger.LogInformation("попытка получить бронирование с ID {bookingId}",bookingId);
-                var bookingResp = await _bookingService.GetBookingByIdAsync(bookingId);
+            
+            _logger.LogInformation("попытка получить бронирование с ID {bookingId}",bookingId);
+            var bookingResp = await _bookingService.GetBookingByIdAsync(bookingId, ct);
 
-                return Ok(bookingResp);
+            return Ok(bookingResp);
 
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Бронирование с идентификатором {bookingId} не найдено", bookingId);
-                //problem details
-                var problemDetails = new ProblemDetails
-                {
-                    Status = StatusCodes.Status404NotFound,
-                    Title = "Бронирование не найдено",
-                    Detail = $"Бронирование с Id {bookingId} не найдено",
-                    Instance = HttpContext.Request.Path
-                };
-                return NotFound(problemDetails);//код 404
-            }
-            catch (Exception ex) 
-            {
-                _logger.LogError(ex, "Ошибка при получении бронирования с {bookingId}", bookingId);
-                return StatusCode(500, new { message = "Внутренняя ошибка сервера" });
-            }
         }
 
 

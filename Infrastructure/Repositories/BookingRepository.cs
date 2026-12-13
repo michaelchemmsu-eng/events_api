@@ -95,9 +95,20 @@ namespace Infrastructure.Repositories
             }
             catch (DbUpdateConcurrencyException ex)
             {
-                // Проверяем: если удалили именно Booking, кидаем понятное сервису исключение
+                //хотим проверить, что при сохранении сущность Booking еще существует в БД
+                //выбираем упавшую сущность
+                var entry = ex.Entries.FirstOrDefault(e => e.Entity is Booking);
+                if (entry is not null) 
+                {
+                    //упавшая сущность -- Booking  
+                    var entity = (Booking)entry.Entity;
+                    var databaseBookingPropertyValues = await entry.GetDatabaseValuesAsync(ct);
+                    if (databaseBookingPropertyValues is not null)
+                        throw new KeyNotFoundException("Бронирование было удалено параллельным процессом.", ex);
+                    
+                }
 
-                throw new KeyNotFoundException("Бронирование было удалено параллельным процессом.", ex);
+                throw;
             }
         }
     }
