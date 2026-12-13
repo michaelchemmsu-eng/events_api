@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using project.Middlewares;
 using project.Services;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 
 namespace project
@@ -17,11 +18,17 @@ namespace project
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.AddControllers().AddJsonOptions(options =>
+            {
+                // Глобально конвертирует все enum в строки вместо чисел
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            })
             //настроим автоматическую валидацию входных данных в контроллерах
             //public static IMvcBuilder ConfigureApiBehaviorOptions(this IMvcBuilder builder, Action<ApiBehaviorOptions> setupAction);
             //то есть этим Action мы настраиваем ApiBehaviorOptions
             //лядмбда хочет на вход ApiBehaviorOptions и библиотека сама создаст его и передаст в лямбду
-            builder.Services.AddControllers().ConfigureApiBehaviorOptions(option => //ApiBehaviorOptions 
+            .ConfigureApiBehaviorOptions(option => //ApiBehaviorOptions 
             {
                 //Delegate invoked on actions annotated with ApiControllerAttribute to convert invalid ModelStateDictionary into an IActionResult
                 option.InvalidModelStateResponseFactory = context => 

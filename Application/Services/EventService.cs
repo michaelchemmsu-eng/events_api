@@ -157,9 +157,11 @@ namespace Application.Services
             var eventFromDB = await _eventRepository.GetEventByIdAsync(id, ct);
             if (eventFromDB is null)
                 throw new NotFoundException($"Event with the key {id} is not found");
+
             int TakenSeatsCount = eventFromDB.TotalSeats - eventFromDB.AvailableSeats;
+
             if (TakenSeatsCount > eventDto.TotalSeats)
-                throw new NoAvailableSeatsException("Total seats cannot be less than the number of seats already taken");
+                throw new ConflictException("Total seats cannot be less than the number of seats already taken");
 
             eventFromDB.UpdateDetails(
                 eventDto.Title!, 
@@ -167,7 +169,8 @@ namespace Application.Services
                 eventDto.StartAt!.Value,
                 eventDto.EndAt!.Value, 
                 eventDto.TotalSeats!.Value);
-            eventFromDB.AvailableSeats -= TakenSeatsCount;
+
+            eventFromDB.AvailableSeats = eventDto.TotalSeats!.Value - TakenSeatsCount;
 
 
             _eventRepository.UpdateEvent(eventFromDB);
