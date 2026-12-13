@@ -32,7 +32,7 @@ namespace project.Middlewares
                     //409 conflict
                     EventHasLinkedBookingException => (StatusCodes.Status409Conflict, "Event has linked booking"),
                     NoAvailableSeatsException => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
-                    InvalidOperationException 
+                    InvalidOperationException or ConflictException 
                         => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
 
                     //400 Bad Request для ошибок валидации;

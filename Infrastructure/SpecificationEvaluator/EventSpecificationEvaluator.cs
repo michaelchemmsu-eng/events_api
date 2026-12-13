@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities;
+using Domain.CustomExceptions;
 namespace Infrastructure.SpecificationEvaluator
 {
     /// <summary>
@@ -33,7 +34,7 @@ namespace Infrastructure.SpecificationEvaluator
             // Проверяем, что не заданы одновременно OrderBy и OrderByDescending
             if (specification.OrderBy is not null && specification.OrderByDescending is not null)
             {
-                throw new InvalidOperationException("Choose one primary ordering.");
+                throw new ConflictException("Choose one primary ordering.");
             }
 
 
@@ -49,7 +50,7 @@ namespace Infrastructure.SpecificationEvaluator
             if (specification.ThenBy is not null)
             {
                 if (ordered is null)
-                    throw new InvalidOperationException("ThenBy requires a primary ordering.");
+                    throw new ConflictException("ThenBy requires a primary ordering.");
 
                 ordered = ordered.ThenBy(specification.ThenBy);
             }
@@ -59,7 +60,7 @@ namespace Infrastructure.SpecificationEvaluator
             if (specification.IsPagingEnabled)
             {
                 if (ordered is null)
-                    throw new InvalidOperationException("Paging requires an ordering.");
+                    throw new ConflictException("Paging requires an ordering.");
 
                 query = query.Skip(specification.Skip!.Value)
                              .Take(specification.Take!.Value);

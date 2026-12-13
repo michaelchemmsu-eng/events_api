@@ -36,7 +36,7 @@ namespace Application.Services
         /// <param name="eventId">идетификатор события, для которого резервируется 1 место</param>
         /// <param name="ct">токен отмены</param>
         /// <returns></returns>
-        /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="NotFoundException"></exception>
         /// <exception cref="NoAvailableSeatsException"></exception>
         public async Task ReserveSeatsAsync(Guid eventId,CancellationToken ct=default) 
         {
@@ -108,7 +108,7 @@ namespace Application.Services
         /// <param name="id">Id события Event</param>
         /// <param name="ct">токен отмены</param>
         /// <returns>EventResponse or throws KeyNotFoundException </returns>
-        /// <exception cref="KeyNotFoundException"></exception>
+        /// <exception cref="NotFoundException"></exception>
         // метод для контроллеров -- возвращает Dto
         public async Task<EventResponse> GetEventResponseById(Guid id, CancellationToken ct= default)
         {
