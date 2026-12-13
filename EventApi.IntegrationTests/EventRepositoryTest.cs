@@ -66,7 +66,7 @@ namespace EventApi.IntegrationTests
             var eventRepositoryAct = new EventRepository(contextAct);
             eventRepositoryAct.UpdateEvent(event1);
 
-            await Assert.ThrowsAsync<KeyNotFoundException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<NotFoundException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
             
 
 
@@ -1299,7 +1299,7 @@ namespace EventApi.IntegrationTests
             using var contextAct = CreateContext();
             var eventRepositoryAct = new EventRepository(context);
             eventRepositoryAct.DeleteEvent(EventObjext);
-            await Assert.ThrowsAsync<KeyNotFoundException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
+            await Assert.ThrowsAsync<NotFoundException>(() => eventRepositoryAct.SaveChangesAsync(TestContext.Current.CancellationToken));
         }
 
 

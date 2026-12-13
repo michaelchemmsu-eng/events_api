@@ -227,7 +227,7 @@ namespace BookingService.Test
             eventRepositoryMock.Setup(r => r.GetEventByIdAsync(eventId, It.IsAny<CancellationToken>())).ReturnsAsync(()=>null);
 
            //Act & Assert
-           KeyNotFoundException exception = await Assert.ThrowsAsync<KeyNotFoundException>(
+           NotFoundException exception = await Assert.ThrowsAsync<NotFoundException>(
                async () =>
                        {
                            await bookingService.CreateBookingAsync(eventId);//eventService.ReserveSeatsAsync->eventRepository.GetEventByIdAsync
@@ -276,7 +276,7 @@ namespace BookingService.Test
 
             // 2. Act & Assert
             // Пытаемся создать бронь для удаленного события (тут сработает 2-й ответ — null)
-            await Assert.ThrowsAsync<KeyNotFoundException>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => bookingService.CreateBookingAsync(existingEvent.Id));
 
             // Заодно можем проверить, что метод удаления в репозитории реально вызывался:
@@ -319,7 +319,7 @@ namespace BookingService.Test
                 .ReturnsAsync((Booking?)null);
 
             //Act & Assert
-            await Assert.ThrowsAsync<KeyNotFoundException>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => bookingService.GetBookingByIdAsync(NonExistingBookingId));
 
 
