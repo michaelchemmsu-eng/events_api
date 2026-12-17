@@ -1,12 +1,14 @@
 
-using Microsoft.AspNetCore.Diagnostics;
+using Application;
+using Application.Services;
+using Infrastructure.DataAccess;
+using Infrastructure.DIRegistration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using project.DataAccess;
 using project.Middlewares;
-using project.Repositories;
 using project.Services;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 
 namespace project
@@ -16,9 +18,19 @@ namespace project
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            //настроим автоматическую валидацию входных данных в контроллерах
-            builder.Services.AddControllers().ConfigureApiBehaviorOptions(option => 
+            //public static IMvcBuilder AddJsonOptions(this IMvcBuilder builder, Action<JsonOptions> configure);
+            builder.Services.AddControllers().AddJsonOptions(options =>//JsonOptions
             {
+                // Глобально конвертирует все enum в строки вместо чисел
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            })
+            //настроим автоматическую валидацию входных данных в контроллерах
+            //public static IMvcBuilder ConfigureApiBehaviorOptions(this IMvcBuilder builder, Action<ApiBehaviorOptions> setupAction);
+            //то есть этим Action мы настраиваем ApiBehaviorOptions
+            //лядмбда хочет на вход ApiBehaviorOptions и библиотека сама создаст его и передаст в лямбду
+            .ConfigureApiBehaviorOptions(option => //ApiBehaviorOptions 
+            {
+                //Delegate invoked on actions annotated with ApiControllerAttribute to convert invalid ModelStateDictionary into an IActionResult
                 option.InvalidModelStateResponseFactory = context => 
                 {
                     var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
@@ -27,20 +39,12 @@ namespace project
 
                     //получим ошибки валидации
                     var errors = context.ModelState
-                    .Where(
-                        keyVal => keyVal
-                    .Value?
-                    .Errors
-                    .Count > 0)
-                        .ToDictionary(
-                            keyVal => keyVal.Key
-                        , keyVal => keyVal
-                        .Value!
-                        .Errors
-                        .Select(e => e.ErrorMessage));
+                    .Where(keyVal => keyVal.Value?.Errors.Count > 0)
+                                        .ToDictionary(keyVal => keyVal.Key
+                                                     ,keyVal => keyVal.Value!.Errors.Select(e => e.ErrorMessage));
 
                     //залоггируем ошбику валидации
-                    logger.LogError("Vallidation Error:{0}, {1}", path, actionName);
+                    logger.LogWarning("Vallidation Error:{0}, {1}", path, actionName);
 
                     var problemDetails = new ValidationProblemDetails(context.ModelState)
                     {
@@ -54,19 +58,21 @@ namespace project
                 };
             });
 
-            builder.Services.AddScoped<IEventRepository, EventRepository>();
-            builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
-            builder.Services.AddScoped<IEventService, EventService>();
-            builder.Services.AddScoped<IBookingService, BookingService>();
+            // регистрация контекста
+            string connectionString = builder.Configuration.GetConnectionString("Default");
+            builder.Services.AddInfrastructureServices(connectionString);
 
 
-            //builder.Services.AddSingleton<IBookingRepository, InMemoryBookingDictionary>();
+            builder.Services.AddApplicationServices();
+
+            //eoпр
+
+       
        
             builder.Services.AddHostedService<BookingBackgroundService>();
 
-            // регистрация контекста
-            builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+       
 
 
             builder.Services.AddProblemDetails(); 
@@ -93,7 +99,6 @@ namespace project
             }
 
             app.UseMiddleware<ExceptionHandlingMiddleware>();
-            //app.UseExceptionHandler();
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseHttpsRedirection();

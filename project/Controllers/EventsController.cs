@@ -1,9 +1,8 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Application.DTOs.BookingDTOs;
+using Application.DTOs.EventDTOs;
+using Application.Services;
+using Domain.CustomExceptions;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
-using project.CustomExceptions;
-using project.Models;
-using project.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Controllers
@@ -52,7 +51,7 @@ namespace project.Controllers
         /// <returns></returns>
         [HttpPost("{eventId}/book")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-        public async Task <ActionResult<BookingResponse>> CreateBookingAsync(Guid eventId) 
+        public async Task <ActionResult<BookingResponse>> CreateBookingAsync(Guid eventId, CancellationToken ct = default) 
         {
             /*
             вызывает BookingService.CreateBookingAsync;
@@ -61,45 +60,21 @@ namespace project.Controllers
             в заголовке Location возвращает ссылку на ресурс брони (например, /bookings/{bookingId});
             если событие не найдено — возвращает 404.
              */
-            try
+            
+            var bookingResponse = await _bookingService.CreateBookingAsync(eventId, ct);//Id бронирования генерируется внутри хранилища
+            //возврат Accepted 202
+            //в теле ответа Id, EventId, Status
+            var body = new
             {
-                var bookingResponse = await _bookingService.CreateBookingAsync(eventId);//Id бронирования генерируется внутри хранилища
-                //возврат Accepted 202
-                //в теле ответа Id, EventId, Status
-                var body = new
-                {
-                    Id = bookingResponse.BookingId,
-                    EventId = bookingResponse.EventId,
-                    Status = bookingResponse.Status.ToString()
-                };
-                //в заголовке Location возвращает ссылку на ресурс брони (например, /bookings/{bookingId});
-                var url = "/bookings/" + bookingResponse.BookingId;
-                return Accepted(url, body);
+                Id = bookingResponse.BookingId,
+                EventId = bookingResponse.EventId,
+                Status = bookingResponse.Status.ToString()
+            };
+            //в заголовке Location возвращает ссылку на ресурс брони (например, /bookings/{bookingId});
+            var url = "/bookings/" + bookingResponse.BookingId;
+            return Accepted(url, body);
 
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Событие с идентификатором {EventId} не найдено", eventId);
-                //Problem Details
-                var problemDetails = new ProblemDetails
-                {
-                    Status = StatusCodes.Status404NotFound,
-                    Title = "Событие не найдено",
-                    Detail = $"Событие с Id {eventId} не найдено"
-                }
-                ;
-                return NotFound(problemDetails);//код 404
-            }
-            catch (NoAvailableSeatsException ex) 
-            {
-                throw;
-            }
-
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Ошибка при создании бронирования для события {EventId}", eventId);
-                return StatusCode(500, new { message = "Внутренняя ошибка сервера" });
-            }
+           
 
         }
 

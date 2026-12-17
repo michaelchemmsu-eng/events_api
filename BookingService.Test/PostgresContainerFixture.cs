@@ -1,12 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Infrastructure.DataAccess;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using project.DataAccess;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Testcontainers.PostgreSql;
 
-namespace EventApi.IntegrationTests
+namespace BookingService.Test
 {
     public class PostgresContainerFixture: IAsyncLifetime
     {

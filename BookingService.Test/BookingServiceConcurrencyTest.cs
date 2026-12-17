@@ -1,15 +1,12 @@
-﻿using EventApi.IntegrationTests;
-using Microsoft.EntityFrameworkCore;
+﻿using Application.DTOs.EventDTOs;
+using Application.Services;
+using Domain.CustomExceptions;
+using Domain.Entities;
+using Infrastructure.DataAccess;
+using Infrastructure.Repositories;
 using Microsoft.Extensions.Logging;
 using Moq;
-using Npgsql;
-using project.CustomExceptions;
-using project.DataAccess;
-using project.Models;
-using project.Repositories;
-using project.Services;
-using Testcontainers.PostgreSql;
-using Xunit;
+
 
 
 namespace BookingService.Test
@@ -50,7 +47,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -66,8 +63,8 @@ namespace BookingService.Test
                     var bookingRepository = new BookingRepository(context);
                     var eventService = new EventService(eventRepository);
 
-                    var IloggerMock = new Mock<ILogger<project.Services.BookingService>>();
-                    var bookingService = new project.Services.BookingService(IloggerMock.Object, eventService, bookingRepository);
+                    var IloggerMock = new Mock<ILogger<Application.Services.BookingService>>();
+                    var bookingService = new Application.Services.BookingService(IloggerMock.Object, eventService, bookingRepository);
                     return bookingService.CreateBookingAsync(EventObject.Id);
                 }));
             }
@@ -124,14 +121,13 @@ namespace BookingService.Test
 
             var eventCreated = Event.Create
               (
-                  new EventDto
-                  {
-                      Title = "Test Event 1",
-                      Description = "Test Description 1",
-                      StartAt = DateTime.UtcNow.AddDays(1),
-                      EndAt = DateTime.UtcNow.AddDays(3),
-                      TotalSeats = Nseats
-                  }
+                
+                      Title: "Test Event 1",
+                      Description: "Test Description 1",
+                      StartAt: DateTime.UtcNow.AddDays(1),
+                      EndAt: DateTime.UtcNow.AddDays(3),
+                      TotalSeats: Nseats
+                  
               );
             eventCreated.AvailableSeats = 0;
             await eventRepository.AddEventAsync(eventCreated, TestContext.Current.CancellationToken);
@@ -153,8 +149,8 @@ namespace BookingService.Test
             var bookingRepositoryAct = new BookingRepository(contextAct);
             var eventRepositoryAct = new EventRepository(contextAct);
             var eventServiceAct = new EventRepository(contextAct);
-            var bookingServiceAct = new project.Services.BookingService(
-               new Mock<ILogger<project.Services.BookingService>>().Object,
+            var bookingServiceAct = new Application.Services.BookingService(
+               new Mock<ILogger<Application.Services.BookingService>>().Object,
                eventService,
                bookingRepositoryAct);
 
@@ -190,7 +186,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -208,8 +204,8 @@ namespace BookingService.Test
                     var bookingRepository = new BookingRepository(context);
                     var eventService = new EventService(eventRepository);
 
-                    var IloggerMock = new Mock<ILogger<project.Services.BookingService>>();
-                    var bookingService = new project.Services.BookingService(IloggerMock.Object, eventService, bookingRepository);
+                    var IloggerMock = new Mock<ILogger<Application.Services.BookingService>>();
+                    var bookingService = new Application.Services.BookingService(IloggerMock.Object, eventService, bookingRepository);
                     return bookingService.CreateBookingAsync(EventObject.Id);
                 }));
             }
@@ -255,7 +251,7 @@ namespace BookingService.Test
                 EndAt = DateTime.UtcNow.AddHours(1),
                 TotalSeats = Nseats
             };
-            var EventObject = Event.Create(EventDtoObject);
+            var EventObject = Event.Create(EventDtoObject.Title!, EventDtoObject.Description, EventDtoObject.StartAt!.Value, EventDtoObject.EndAt!.Value, EventDtoObject.TotalSeats!.Value);
             await context.Events.AddAsync(EventObject, TestContext.Current.CancellationToken);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
@@ -267,13 +263,13 @@ namespace BookingService.Test
             var eventRepos1 = new EventRepository(context1);
             var bookingRepos1 = new BookingRepository(context1);
             var eventService1 = new EventService(eventRepos1);
-            var IloggerMock = new Mock<ILogger<project.Services.BookingService>>();
-            var bookingService1 = new project.Services.BookingService(IloggerMock.Object, eventService1, bookingRepos1);
+            var IloggerMock = new Mock<ILogger<Application.Services.BookingService>>();
+            var bookingService1 = new Application.Services.BookingService(IloggerMock.Object, eventService1, bookingRepos1);
 
             var eventRepos2 = new EventRepository(context2);
             var bookingRepos2 = new BookingRepository(context2);
             var eventService2 = new EventService(eventRepos2);
-            var bookingService2 = new project.Services.BookingService(IloggerMock.Object, eventService2, bookingRepos2);
+            var bookingService2 = new Application.Services.BookingService(IloggerMock.Object, eventService2, bookingRepos2);
 
             //сохраним в каждый контекст по экземпляру Event. Оба в одинаковом состоянии
             var eventFromDBInContext1 = await eventRepos1.GetEventByIdAsync(EventObject.Id, TestContext.Current.CancellationToken);

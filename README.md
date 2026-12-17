@@ -13,7 +13,7 @@ RESTful API сервис для управления событиями.
 ### 1. Клонирование репозитория и переход в ветку
 Если репозиторий еще не склонирован:
 ```bash
-git clone -b sprint-6 https://github.com/michaelchemmsu-eng/events_api.git
+git clone -b sprint-7 https://github.com/michaelchemmsu-eng/events_api.git
 cd events_api
 ```
 
@@ -40,12 +40,66 @@ dotnet run --project project
 * `http://localhost:<порт>/swagger`
 
 
+# Структура проекта
+## слой Domain
+- в папке Entities находятся модели сущностей Booking, BookingDto, BookingRequest, BookingResponse.
+  Booking - модель сущности, которая описывает одну запись о бронировании в БД.
+  BookingDto - модель сущности, которая участвует в передаче данных о бронировании при обновлении в БД
+  BookingRequest - это модель участвует в создании бронирования; клиент должен указать только идетификатор события
+  BookingResponse - модель сущности, содержащая информацию о бронировании, которая возвращается в запросе в БД.
+- в папке Entities находятся модели сущностей Event, EventDto, EventResponse
+  Event - модель сущности, которая описывает одну запись о событии в БД.
+  EventDto - модель сущности, которая участвует в создании события в БД
+  EventResponse - модель сущности, содержащая информацию о событии, которая возвращается в запросе в БД.
+- в папке Entities есть модель PaginatedResult. Пользователь может запросить информацию обо всех событиях из БД , которые
+  удовлетворяют некоторым критериям фильтрации (заголовок события, дата начала события, дата окончания события и др), при этом 
+  поделить результат на страницы и вернуть определнную страницу. Модель PaginatedResult содержит информацию такого запроса.
+- в папке Entities есть модель SpecificationAbstract. Это базовый класс для спецификаций. Спецификация - модель объекта 
+  фильтрации. В спецификации указывают критерии фильтрации, поля которые нужно дополнительно включать из другой связанной таблицы
+  , критерии сортировки, а также критерии пагинации -- это размер страницы и номер страницы. 
+- в папке CustomExceptions есть модель NoAvailableSeatsException, NotFoundException, EventHasLinkedBookingException, ConflictException - объекты исключения.
+## слой Application
+- слой Application отвечает за бизнес-логику и содержит ссылку на Domain.
+- в папке Services находятся классы сервисов BookingService, EventService. Методы сервисов отвечают за бизнес-логику
+  приложения. Также в этой папке интрефейсы IBookingService, IEventService.
+- Так как сервисы взаимодействуют с репозиториями, то для этих целей в папке Repositories лежат файлы интрефейсов 
+  репозиториев IBookingRepository, IEventRepository
+- В папке EntityMappings методы расширения сущностей Booking и Event. Методы расширения превращают объеты Booking и Event
+  в объекты BookingResponse и EventResponse соответственно.
+- в папке Specifications модели специфиакаций BookingSearchSpecification и EventSearchSpecification. В Объекта спецификации
+  указываются критерии запроса в БД.
+## слой Infrastructure
+- этот слой взаимодействует с сервером СУБД.
+- в папке Repositories находятся объекты репозиториев. они реализуют IBookingRepository, IEventRepository.
+- в папке DataAccess файлы конфигурации таблиц Bookings и Events, а также модель объекта DBContext - AppDbContext. 
+- в папке DIRegistration метод расширения RepositoryRegister, который отвечает за регистрацию В DI моделей этого слоя: BookingRepository
+  , EventRepository, AppDbContext.
+## слой Presentation
+- это проект project. Этот слой предоставляет пользователю доступ к реализуемым Use Case.
+  Здесь объявлены контроллеры и эндпоинты, предоставляющие API для фронтенда.
+- в папке Controllers файлы контроллеров, в папке Middlewares - класс кастомного middleware, отвечает за перехват и обработку исключений
+  , а также оборачивает ответ с исключением в ProblemDetails и отправляет его пользователю. 
+- в папке Services лежит BookingBackgroundServic - фоновый сервис, 
+  который обрабатывает объекты бронирования в БД,  которые имеют статус pending.
+  Алгоритм:
+  Главный цикл с интервалом TimePause - приватное поле с типом TimeSpan - вызывает метод ProcessBookingsAsync. 
+  Метод извлекает из БД все Id объектов Booking, которые имеют статус pending, в отдельном scope. 
+  Далее в параллельном режиме в цикле обрабатываются Id объектов booking с статусом pending в отдельном scope. 
+  За обработку одного Id отвечает метод ProcessBookingAsync(Guid bookingId, CancellationToken ct) сервиса BookingService.
+  по id получаем объект booking
+  и проверяем существует ли объект event по Event Id.
+  если существует, то booking.Confirm(),
+  елси не существует, то booking.Reject().
+  сохраняем измнененное состояние объекта booking в БД.
 
-
-
-
-
-
+  BookingService.ProcessBookingAsync может генерировать исключения.
+  OperationCanceledException пробрасывается в главный цикл, который завершает работу фонового сервиса.
+  _bookingRepository.SaveChangesAsync(ct) в теле BookingService.ProcessBookingAsync может генерировать исключение DbUpdateConcurrencyException, 
+  если объект booking был удален другим процессом до сохранения изменений. но DbUpdateConcurrencyException -- это слой Infrastructure, а BookingService -- слой Application. 
+  Поэтому в методе BookingRepository.SaveChangesAsync, который лежит в слое Infrastructure, перехватываем исключение DbUpdateConcurrencyException и генерируем исключение KeyNotFoundException,
+  которое перехватывается в методе BookingService.ProcessBookingAsync.
+  другие ошибки во время обработки -- > логируются и вызывается метод RollBackBookingAsync(bookingId, currentEventId, ct) репозитория BookingRepository,
+  который откатывает изменения в объекте booking в БД. Есди во время отката возникли исключения, то это критическая ошибка, которая логируется, но не пробрасывается дальше.
 
 
 ## Фильтрация и пагинация событий (`GET /events`)
@@ -669,20 +723,20 @@ dotnet run --project project
 ## Управление миграциями вручную (EF Core CLI)
 
 - Применение миграций к базе данных:
-  - dotnet ef database update --project project
+  - dotnet ef database update --project Infrastructure --startup-project project
 
 ### Команды для работы с миграциями EF Core
 
 - инструмент командной строки `dotnet-ef`:
   - dotnet tool install --global dotnet-ef
 - Создание новой миграции:
-  - dotnet ef migrations add <ИмяМиграции>
+  - dotnet ef migrations add <ИмяМиграции> --project Infrastructure --startup-project project
 - Применение миграций к базе данных:
-  - dotnet ef database update
+  - dotnet ef database update --project Infrastructure --startup-project project
 - Просмотр списка миграций и их статуса
-  - dotnet ef migrations list
+  - dotnet ef migrations list --project Infrastructure --startup-project project
 - Удаление последней неприменённой миграции
-  - dotnet ef migrations remove
+  - dotnet ef migrations remove --project Infrastructure --startup-project project
 
 # Интеграционные тесты
 
@@ -707,9 +761,10 @@ dotnet run --project project
 
 ## пример сценария использования
 запрос на создание бронирования события с Id 317f1592-9109-4050-a6ea-a8ada60dcaf0:
-```https://localhost:7087/events/317f1592-9109-4050-a6ea-a8ada60dcaf0/book
+```https://localhost:7087/events/317f1592-9109-4050-a6ea-a8ada60dcaf0/book```
 запрос на получение статуса бронирования с Id 8e318042-0986-46cd-a641-2d4ec6769b4c:
-```https://localhost:7087/bookings/8e318042-0986-46cd-a641-2d4ec6769b4c
+```https://localhost:7087/bookings/8e318042-0986-46cd-a641-2d4ec6769b4c```
+
 
 
 

@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using project.CustomExceptions;
-using Renci.SshNet.Sftp;
+﻿using Domain.CustomExceptions;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
 namespace project.Middlewares
@@ -27,12 +26,13 @@ namespace project.Middlewares
                 var (statusCode, title) = ex switch
                 {
                     //404 Not Found для ситуаций, когда ресурс не найден;
-                    KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
+                    KeyNotFoundException or NotFoundException=> (StatusCodes.Status404NotFound, "Resource not found"),
                     OperationCanceledException => (StatusCodes.Status499ClientClosedRequest, "Operation was cancelled"),
 
                     //409 conflict
+                    EventHasLinkedBookingException => (StatusCodes.Status409Conflict, "Event has linked booking"),
                     NoAvailableSeatsException => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
-                    InvalidOperationException 
+                    InvalidOperationException or ConflictException 
                         => (StatusCodes.Status409Conflict, "Incorrect request incoming parameter value"),
 
                     //400 Bad Request для ошибок валидации;
@@ -41,6 +41,7 @@ namespace project.Middlewares
                     ArgumentException or 
                     ValidationException or
                     BadHttpRequestException => (StatusCodes.Status400BadRequest, "incorrect request"),
+
 
                     //500 Internal Server Error для непредвиденных ошибок.
                     _ => (StatusCodes.Status500InternalServerError, "Internal server error")
